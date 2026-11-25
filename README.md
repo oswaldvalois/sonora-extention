@@ -50,7 +50,7 @@ pada 25 November 2026, memakai aplikasi versi 1.0.0 dengan media hasil impor.
 | <img src="docs/assets/screenshots/10-hasil-youtube.png" width="240" alt="Hasil baca tautan YouTube"> | <img src="docs/assets/screenshots/11-playlist-tautan.png" width="240" alt="Playlist hasil impor tautan"> | |
 | **Hasil YouTube** — judul video dicocokkan ke lagu lokal | **Playlist hasil tautan** — berisi lagu yang cocok | |
 
-## Status: 1.1.0 — MVP lengkap
+## Status: 1.2.0 — Home berbasis playlist
 
 Seluruh butir MVP pada PRD (`~/Unduhan/prd.md`) sudah diimplementasikan: impor media dari perangkat, pemutaran MP3 dan MP4, antrean dan playlist yang tersimpan, notifikasi media, serta pemulihan posisi terakhir.
 
@@ -285,7 +285,8 @@ diperbarui saat ada perubahan baru, pada commit yang sama dengan perubahannya.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
-| 25 Nov 2026 | *(commit ini)* | Impor playlist dari tautan Spotify/YouTube dengan pencocokan ke library |
+| 25 Nov 2026 | *(commit ini)* | Home berbasis playlist dengan empty state “Add Your Own Now!”, seluruh antarmuka berbahasa Inggris, versi 1.2.0 |
+| 25 Nov 2026 | `cc37b5e` | Impor playlist dari tautan Spotify/YouTube dengan pencocokan ke library |
 | 23 Nov 2026 | `3f40f24` | Duplikat dikenali dari isi berkas (SHA-256), bukan nama |
 | 23 Nov 2026 | `e3ed9bd` | Perbaikan: salinan impor diverifikasi, ketersediaan media diperiksa saat aplikasi dibuka |
 | 23 Nov 2026 | `983890a` | Tangkapan layar tujuh layar dan tabel teknologi di README |

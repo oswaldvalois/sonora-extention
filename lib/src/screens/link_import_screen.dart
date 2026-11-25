@@ -49,7 +49,7 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
   Future<void> _load() async {
     final link = _link.text.trim();
     if (link.isEmpty) {
-      setState(() => _error = 'Tempel tautan Spotify atau YouTube dulu.');
+      setState(() => _error = 'Paste a Spotify or YouTube link first.');
       return;
     }
     final state = SonoraScope.of(context);
@@ -77,8 +77,8 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
         _name.text = _playlistName(result.title);
         if (!matches.any((match) => match.matched)) {
           _error =
-              'Tidak ada lagu dari tautan ini yang ada di library. Impor '
-              'berkas lagunya dulu, lalu coba lagi.';
+              'None of the songs in this link are in your library. Import '
+              'the song files first, then try again.';
         }
       });
     } on LinkImportException catch (error) {
@@ -88,8 +88,8 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
       if (mounted) {
         setState(
           () => _error =
-              'Tautan tidak dapat dibaca. Periksa koneksi lalu '
-              'coba lagi.',
+              'The link could not be read. Check your connection and '
+              'try again.',
         );
       }
     } finally {
@@ -101,7 +101,7 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
   Future<void> _create() async {
     final state = SonoraScope.of(context);
     if (_selected.isEmpty) {
-      setState(() => _createError = 'Pilih minimal satu lagu yang cocok.');
+      setState(() => _createError = 'Select at least one matching song.');
       return;
     }
     setState(() {
@@ -121,14 +121,15 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
     }
     showAppMessage(
       context,
-      'Playlist “$name” dibuat dengan ${_selected.length} lagu.',
+      'Playlist “$name” created with '
+      '${formatSongCount(_selected.length)}.',
     );
     Navigator.of(context).pop();
   }
 
   String _playlistName(String title) {
     final trimmed = title.trim();
-    if (trimmed.isEmpty) return 'Playlist impor';
+    if (trimmed.isEmpty) return 'Imported playlist';
     return trimmed.length > 80 ? trimmed.substring(0, 80) : trimmed;
   }
 
@@ -136,15 +137,15 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
   Widget build(BuildContext context) {
     final matched = _matches.where((match) => match.matched).length;
     return Scaffold(
-      appBar: AppBar(title: const Text('Impor dari tautan')),
+      appBar: AppBar(title: const Text('Import from link')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: [
             Text(
-              'Tempel tautan playlist, album, atau lagu dari Spotify dan '
-              'YouTube. SONORA membaca daftar judulnya, lalu mencocokkannya '
-              'dengan lagu yang sudah kamu impor.',
+              'Paste a playlist, album, or track link from Spotify or '
+              'YouTube. SONORA reads the song list and matches it against '
+              'songs you have already imported.',
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: SonoraColors.muted),
             ),
@@ -160,7 +161,7 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
               textInputAction: TextInputAction.go,
               onSubmitted: (_) => _loading ? null : _load(),
               decoration: const InputDecoration(
-                labelText: 'Tautan',
+                labelText: 'Link',
                 hintText: 'https://open.spotify.com/playlist/…',
                 prefixIcon: Icon(Icons.link_rounded),
               ),
@@ -175,15 +176,15 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.download_rounded),
-              label: Text(_loading ? 'Membaca tautan…' : 'Muat daftar lagu'),
+              label: Text(_loading ? 'Reading link…' : 'Load song list'),
             ),
             const SizedBox(height: 12),
             _HintCard(
               icon: Icons.info_outline_rounded,
               text:
-                  'Hanya judul dan artis yang dibaca. Audio tidak diunduh dan '
-                  'tidak diputar dari internet; pemutaran tetap memakai berkas '
-                  'yang sudah ada di library.',
+                  'Only titles and artists are read. Audio is not downloaded '
+                  'or streamed; playback still uses files already in your '
+                  'library.',
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
@@ -230,7 +231,7 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
                   maxLength: 80,
                   textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
-                    labelText: 'Nama playlist',
+                    labelText: 'Playlist name',
                     counterText: '',
                   ),
                 ),
@@ -246,8 +247,9 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
                       : const Icon(Icons.playlist_add_rounded),
                   label: Text(
                     _creating
-                        ? 'Menyimpan…'
-                        : 'Buat playlist (${_selected.length} lagu)',
+                        ? 'Saving…'
+                        : 'Create playlist '
+                              '(${formatSongCount(_selected.length)})',
                   ),
                 ),
                 if (_createError != null) ...[
@@ -262,8 +264,8 @@ class _LinkImportScreenState extends State<LinkImportScreen> {
               if (matched > 0 && matched < _matches.length) ...[
                 const SizedBox(height: 12),
                 Text(
-                  'Lagu yang tidak cocok tidak bisa dimasukkan ke playlist. '
-                  'Impor berkasnya lebih dulu lewat Pustaka.',
+                  'Unmatched songs cannot be added to the playlist. Import '
+                  'their files first from the Library.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -320,7 +322,7 @@ class _ResultHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '$source • $total lagu • $matched cocok',
+                    '$source • ${formatSongCount(total)} • $matched matched',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   if (playlist.note != null) ...[
@@ -381,8 +383,8 @@ class _MatchRow extends StatelessWidget {
         ),
         subtitle: Text(
           song == null
-              ? 'Belum ada di library'
-              : 'Cocok: ${song.title} — ${song.artist}',
+              ? 'Not in your library'
+              : 'Match: ${song.title} — ${song.artist}',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(

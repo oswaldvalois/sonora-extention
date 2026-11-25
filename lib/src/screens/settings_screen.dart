@@ -16,29 +16,29 @@ class SettingsScreen extends StatelessWidget {
     final state = SonoraScope.of(context);
     final unavailable = state.songs.where((song) => !song.available).length;
     final repeatLabel = switch (state.repeat) {
-      SonoraRepeat.off => 'mati',
-      SonoraRepeat.one => 'satu lagu',
-      SonoraRepeat.all => 'semua',
+      SonoraRepeat.off => 'off',
+      SonoraRepeat.one => 'one song',
+      SonoraRepeat.all => 'all',
     };
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
       children: [
         const ScreenHeader(
-          title: 'Pengaturan',
-          subtitle: 'Atur ruang dengarmu.',
+          title: 'Settings',
+          subtitle: 'Tune your listening space.',
         ),
-        const _GroupLabel('TAMPILAN'),
+        const _GroupLabel('APPEARANCE'),
         const _SettingsGroup(
           children: [
             _SettingRow(
               icon: Icons.dark_mode_outlined,
-              title: 'Tema',
+              title: 'Theme',
               subtitle: 'Premium Dark Aurora',
-              trailing: Text('Gelap'),
+              trailing: Text('Dark'),
             ),
           ],
         ),
-        const _GroupLabel('AKSEN'),
+        const _GroupLabel('ACCENT'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
@@ -61,13 +61,13 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
         ),
-        const _GroupLabel('PEMUTARAN & AKSESIBILITAS'),
+        const _GroupLabel('PLAYBACK & ACCESSIBILITY'),
         _SettingsGroup(
           children: [
             _SettingRow(
               icon: Icons.motion_photos_off_outlined,
               title: 'Reduce Motion',
-              subtitle: 'Kurangi animasi transisi dan dekoratif',
+              subtitle: 'Reduce transition and decorative animations',
               trailing: Switch(
                 value: state.reduceMotion,
                 onChanged: state.setReduceMotion,
@@ -75,29 +75,30 @@ class SettingsScreen extends StatelessWidget {
             ),
             _SettingRow(
               icon: Icons.repeat_rounded,
-              title: 'Preferensi pemutaran',
+              title: 'Playback preferences',
               subtitle:
-                  'Repeat $repeatLabel • acak ${state.shuffle ? 'aktif' : 'mati'}',
+                  'Repeat $repeatLabel • shuffle ${state.shuffle ? 'on' : 'off'}',
               trailing: IconButton(
-                tooltip: 'Baca status preferensi',
+                tooltip: 'Read preference status',
                 onPressed: () => showAppMessage(
                   context,
-                  'Repeat dan shuffle diatur dari layar Now Playing. Semua '
-                  'preferensi tersimpan di perangkat.',
+                  'Repeat and shuffle are set from the Now Playing screen. All '
+                  'preferences are saved on this device.',
                 ),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ),
           ],
         ),
-        const _GroupLabel('KOLEKSI & PENYIMPANAN'),
+        const _GroupLabel('LIBRARY & STORAGE'),
         _SettingsGroup(
           children: [
             _SettingRow(
               icon: Icons.library_music_outlined,
-              title: 'Isi library',
+              title: 'Library contents',
               subtitle:
-                  '${state.songs.length} lagu • ${state.videos.length} video',
+                  '${formatSongCount(state.songs.length)} • '
+                  '${state.videos.length} video${state.videos.length == 1 ? '' : 's'}',
               trailing: const Icon(
                 Icons.chevron_right_rounded,
                 color: SonoraColors.muted,
@@ -110,30 +111,30 @@ class SettingsScreen extends StatelessWidget {
             ),
             _SettingRow(
               icon: Icons.audio_file_outlined,
-              title: 'Impor musik',
+              title: 'Import music',
               subtitle: 'MP3, M4A, AAC, WAV, FLAC, OGG, OPUS',
               trailing: IconButton(
-                tooltip: 'Impor musik dari perangkat',
+                tooltip: 'Import music from device',
                 onPressed: () => runMediaImport(context, MediaKind.audio),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ),
             _SettingRow(
               icon: Icons.video_file_outlined,
-              title: 'Impor video',
+              title: 'Import video',
               subtitle: 'MP4, M4V, MKV, WEBM, 3GP',
               trailing: IconButton(
-                tooltip: 'Impor video dari perangkat',
+                tooltip: 'Import video from device',
                 onPressed: () => runMediaImport(context, MediaKind.video),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ),
             _SettingRow(
               icon: Icons.link_rounded,
-              title: 'Impor dari tautan',
-              subtitle: 'Playlist Spotify atau YouTube',
+              title: 'Import from link',
+              subtitle: 'Spotify or YouTube playlist',
               trailing: IconButton(
-                tooltip: 'Impor playlist dari tautan',
+                tooltip: 'Import playlist from link',
                 onPressed: () => openLinkImport(context),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
@@ -141,18 +142,21 @@ class SettingsScreen extends StatelessWidget {
             if (unavailable > 0)
               _SettingRow(
                 icon: Icons.cleaning_services_outlined,
-                title: 'Bersihkan media tidak tersedia',
-                subtitle: '$unavailable media tidak dapat diakses',
+                title: 'Clean up unavailable media',
+                subtitle:
+                    '$unavailable media item${unavailable == 1 ? '' : 's'} '
+                    'cannot be accessed',
                 trailing: IconButton(
-                  tooltip: 'Hapus media tidak tersedia',
+                  tooltip: 'Remove unavailable media',
                   onPressed: () async {
                     final removed = await state.removeUnavailableMedia();
                     if (!context.mounted) return;
                     showAppMessage(
                       context,
                       removed == 0
-                          ? 'Tidak ada media yang perlu dibersihkan.'
-                          : '$removed media dibersihkan dari library.',
+                          ? 'No media needs cleaning up.'
+                          : 'Removed $removed media item'
+                                '${removed == 1 ? '' : 's'} from your library.',
                     );
                   },
                   icon: const Icon(Icons.chevron_right_rounded),
@@ -160,25 +164,25 @@ class SettingsScreen extends StatelessWidget {
               ),
           ],
         ),
-        const _GroupLabel('PRIVASI & APLIKASI'),
+        const _GroupLabel('PRIVACY & APP'),
         _SettingsGroup(
           children: [
             _SettingRow(
               icon: Icons.lock_outline_rounded,
-              title: 'Privasi',
-              subtitle: 'Tanpa akun, unggah media, atau telemetri',
+              title: 'Privacy',
+              subtitle: 'No accounts, media uploads, or telemetry',
               trailing: IconButton(
-                tooltip: 'Baca informasi privasi',
+                tooltip: 'Read privacy information',
                 onPressed: () => _showAbout(context, privacy: true),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ),
             _SettingRow(
               icon: Icons.info_outline_rounded,
-              title: 'Tentang SONORA',
-              subtitle: 'Versi 1.1.0',
+              title: 'About SONORA',
+              subtitle: 'Version 1.2.0',
               trailing: IconButton(
-                tooltip: 'Tentang aplikasi',
+                tooltip: 'About the app',
                 onPressed: () => _showAbout(context),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
@@ -189,7 +193,7 @@ class SettingsScreen extends StatelessWidget {
         const Center(child: BrandMark(size: 32, compact: true)),
         const SizedBox(height: 12),
         Text(
-          'Ruangmu. Koleksimu. Offline.',
+          'Your space. Your collection. Offline.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -201,30 +205,32 @@ class SettingsScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(privacy ? 'Privasi sejak awal' : 'SONORA'),
+        title: Text(privacy ? 'Private by design' : 'SONORA'),
         content: SingleChildScrollView(
           child: Text(
             privacy
-                ? 'Seluruh fungsi berjalan lokal: pemutaran, pencarian, antrean, '
-                      'playlist, dan metadata tersimpan di perangkat ini. Tidak '
-                      'ada akun, unggahan media, atau telemetri. Aplikasi meminta '
-                      'akses berkas hanya melalui pemilih berkas sistem saat '
-                      'kamu mengimpor media, dan izin notifikasi hanya untuk '
-                      'kontrol pemutaran. Menghapus item dari library tidak '
-                      'menghapus berkas asli di perangkat.'
-                : 'Pemutar musik dan video lokal offline-first.\n\n'
-                      'Versi 1.0.0 memuat impor media dari perangkat, pemutaran '
-                      'MP3 dan MP4, antrean serta playlist yang tersimpan, '
-                      'notifikasi media, dan pemulihan posisi terakhir.\n\n'
-                      'Artwork diambil dari cover di dalam berkas bila tersedia; '
-                      'bila tidak, aplikasi menggambar artwork sendiri. Font '
-                      'Manrope digunakan berdasarkan SIL Open Font License.',
+                ? 'Every feature runs locally: playback, search, queue, '
+                      'playlists, and metadata are stored on this device. '
+                      'There are no accounts, media uploads, or telemetry. '
+                      'The app requests file access only through the system '
+                      'file picker when you import media, and notification '
+                      'permission only for playback controls. Removing an item '
+                      'from your library does not delete the original file on '
+                      'your device.'
+                : 'A local, offline-first music and video player.\n\n'
+                      'Version 1.2.0 includes media import from your device, '
+                      'MP3 and MP4 playback, a saved queue and playlists, media '
+                      'notifications, last-position restore, and playlist '
+                      'import from Spotify or YouTube links.\n\n'
+                      'Artwork is read from embedded covers when available; '
+                      'otherwise the app draws its own. The Manrope font is '
+                      'used under the SIL Open Font License.',
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Tutup'),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -242,13 +248,16 @@ class _StorageRow extends StatelessWidget {
       future: state.storageSummary(),
       builder: (context, snapshot) {
         final summary = snapshot.data;
+        final count = summary == null
+            ? 0
+            : summary.audioCount + summary.videoCount;
         return _SettingRow(
           icon: Icons.storage_outlined,
-          title: 'Penyimpanan salinan media',
+          title: 'Media copy storage',
           subtitle: summary == null
-              ? 'Menghitung…'
-              : '${_formatBytes(summary.bytes)} untuk '
-                    '${summary.audioCount + summary.videoCount} media',
+              ? 'Calculating…'
+              : '${_formatBytes(summary.bytes)} for $count media '
+                    'item${count == 1 ? '' : 's'}',
           trailing: const Icon(
             Icons.chevron_right_rounded,
             color: SonoraColors.muted,
@@ -354,7 +363,7 @@ class _AccentChoice extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: cyan ? 'Gunakan aksen cyan' : 'Gunakan aksen violet',
+      label: cyan ? 'Use cyan accent' : 'Use violet accent',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),

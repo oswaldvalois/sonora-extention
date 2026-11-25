@@ -23,7 +23,7 @@ class VideosScreen extends StatelessWidget {
           ScreenHeader(
             title: 'Video',
             action: IconButton(
-              tooltip: 'Impor video',
+              tooltip: 'Import video',
               onPressed: () => runMediaImport(context, MediaKind.video),
               icon: const Icon(Icons.add_rounded),
             ),
@@ -41,10 +41,10 @@ class VideosScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 28),
       children: [
         ScreenHeader(
-          title: 'Ruang video',
-          subtitle: 'Koleksi visualmu, tetap offline.',
+          title: 'Video space',
+          subtitle: 'Your visual collection, always offline.',
           action: IconButton(
-            tooltip: 'Impor video',
+            tooltip: 'Import video',
             onPressed: () => runMediaImport(context, MediaKind.video),
             icon: const Icon(Icons.add_rounded),
           ),
@@ -128,9 +128,7 @@ class VideosScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      video.available
-                          ? 'Video lokal'
-                          : 'Berkas tidak ditemukan',
+                      video.available ? 'Local video' : 'File not found',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -151,7 +149,7 @@ class VideosScreen extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => runMediaImport(context, MediaKind.video),
             icon: const Icon(Icons.folder_open_outlined),
-            label: const Text('Impor video dari perangkat'),
+            label: const Text('Import video from device'),
           ),
         ),
       ],
@@ -166,7 +164,7 @@ Future<void> openVideoPlayer(BuildContext context, MediaItem video) async {
   if (!video.available) {
     showAppMessage(
       context,
-      'Berkas video tidak ditemukan. Impor ulang atau hapus dari library.',
+      'Video file not found. Re-import it or remove it from your library.',
     );
     return;
   }
@@ -225,7 +223,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     if (!await file.exists()) {
       setState(() {
         initializing = false;
-        error = 'Berkas video tidak ditemukan di penyimpanan aplikasi.';
+        error = 'Video file was not found in app storage.';
       });
       return;
     }
@@ -243,7 +241,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       setState(() {
         initializing = false;
         error =
-            'Video tidak dapat diputar. Format berkas mungkin tidak didukung.';
+            'Video could not be played. The file format may not be supported.';
       });
     }
   }
@@ -297,7 +295,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                  tooltip: 'Kembali ke library video',
+                  tooltip: 'Back to video library',
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 ),
@@ -340,8 +338,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                               alignment: Alignment.center,
                               child: IconButton(
                                 tooltip: player.value.isPlaying
-                                    ? 'Jeda video'
-                                    : 'Putar video',
+                                    ? 'Pause video'
+                                    : 'Play video',
                                 onPressed: () {
                                   if (player.value.isPlaying) {
                                     player.pause();
@@ -424,7 +422,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                     Row(
                       children: [
                         IconButton(
-                          tooltip: 'Volume video',
+                          tooltip: 'Video volume',
                           onPressed: () {
                             setState(() => volume = volume == 0 ? 1 : 0);
                             player?.setVolume(volume);
@@ -443,13 +441,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                               player?.setVolume(value);
                             },
                             semanticFormatterCallback: (value) =>
-                                'Volume video ${(value * 100).round()} persen',
+                                'Video volume ${(value * 100).round()} percent',
                           ),
                         ),
                         IconButton(
                           tooltip: fullscreen
-                              ? 'Keluar layar penuh'
-                              : 'Layar penuh',
+                              ? 'Exit full screen'
+                              : 'Full screen',
                           onPressed: _toggleFullscreen,
                           icon: Icon(
                             fullscreen
@@ -465,7 +463,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             if (initializing)
               const Padding(
                 padding: EdgeInsets.only(bottom: 12),
-                child: Text('Menyiapkan video…'),
+                child: Text('Preparing video…'),
               ),
           ],
         ),

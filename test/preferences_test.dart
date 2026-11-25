@@ -70,7 +70,7 @@ void main() {
       final report = await harness.state.importMedia(MediaKind.audio);
 
       expect(report, isNull);
-      expect(harness.state.notice, contains('tidak tersedia'));
+      expect(harness.state.notice, contains('unavailable'));
       expect(harness.state.importing, isFalse);
     },
   );

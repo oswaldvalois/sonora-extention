@@ -15,43 +15,22 @@ class PlaylistsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = SonoraScope.of(context);
-    if (state.songs.isEmpty) {
-      return Column(
-        children: [
-          ScreenHeader(
-            title: 'Playlist',
-            subtitle: 'Suasana yang berbeda, satu koleksi.',
-            action: IconButton(
-              tooltip: 'Impor playlist dari tautan',
-              onPressed: () => openLinkImport(context),
-              icon: const Icon(Icons.link_rounded),
-            ),
-          ),
-          Expanded(
-            child: EmptyLibrary(
-              kind: MediaKind.audio,
-              onImport: () => runMediaImport(context, MediaKind.audio),
-            ),
-          ),
-        ],
-      );
-    }
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
       children: [
         ScreenHeader(
-          title: 'Playlist',
-          subtitle: 'Suasana yang berbeda, satu koleksi.',
+          title: 'Playlists',
+          subtitle: 'Different moods, one collection.',
           action: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                tooltip: 'Impor playlist dari tautan',
+                tooltip: 'Import playlist from link',
                 onPressed: () => openLinkImport(context),
                 icon: const Icon(Icons.link_rounded),
               ),
               IconButton(
-                tooltip: 'Buat playlist baru',
+                tooltip: 'Create new playlist',
                 onPressed: () => showPlaylistNameDialog(context),
                 icon: const Icon(Icons.add_rounded),
               ),
@@ -73,13 +52,13 @@ class PlaylistsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Belum ada playlist',
+                      'No playlists yet',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Kelompokkan lagu sesuai suasana. Playlist tersimpan di '
-                      'perangkat ini.',
+                      'Group songs by mood. Playlists are saved on this '
+                      'device.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -87,7 +66,7 @@ class PlaylistsScreen extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => showPlaylistNameDialog(context),
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('Buat playlist baru'),
+                      label: const Text('Create new playlist'),
                     ),
                   ],
                 ),
@@ -117,7 +96,7 @@ class PlaylistsScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        _PlaylistMosaic(songs: songs),
+                        PlaylistMosaic(songs: songs),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(
@@ -131,12 +110,12 @@ class PlaylistsScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '${songs.length} lagu',
+                                formatSongCount(songs.length),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'Buka playlist',
+                                'Open playlist',
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
                                       color: SonoraColors.primary,
@@ -147,7 +126,7 @@ class PlaylistsScreen extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Opsi playlist ${playlist.name}',
+                          tooltip: 'Options for playlist ${playlist.name}',
                           onPressed: () => _playlistOptions(context, playlist),
                           icon: const Icon(Icons.more_vert_rounded),
                         ),
@@ -164,7 +143,7 @@ class PlaylistsScreen extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () => showPlaylistNameDialog(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Buat playlist baru'),
+              label: const Text('Create new playlist'),
             ),
           ),
         ],
@@ -188,7 +167,7 @@ class PlaylistsScreen extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: const Text('Ubah nama playlist'),
+              title: const Text('Rename playlist'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 showPlaylistNameDialog(context, playlist: playlist);
@@ -200,10 +179,10 @@ class PlaylistsScreen extends StatelessWidget {
                 color: SonoraColors.danger,
               ),
               title: const Text(
-                'Hapus playlist',
+                'Delete playlist',
                 style: TextStyle(color: SonoraColors.danger),
               ),
-              subtitle: const Text('Tidak menghapus media atau file asli'),
+              subtitle: const Text('Does not delete media or original files'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _confirmDelete(context, playlist);
@@ -220,15 +199,15 @@ class PlaylistsScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Hapus playlist?'),
+        title: const Text('Delete playlist?'),
         content: Text(
-          '“${playlist.name}” akan dihapus. Media di dalamnya tetap ada di '
-          'library dan file asli tidak dihapus.',
+          '“${playlist.name}” will be deleted. Its media stays in your '
+          'library, and original files are not deleted.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: SonoraColors.danger),
@@ -236,9 +215,9 @@ class PlaylistsScreen extends StatelessWidget {
               Navigator.pop(dialogContext);
               await state.deletePlaylist(playlist.id);
               if (!context.mounted) return;
-              showAppMessage(context, 'Playlist dihapus.');
+              showAppMessage(context, 'Playlist deleted.');
             },
-            child: const Text('Hapus'),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -246,15 +225,16 @@ class PlaylistsScreen extends StatelessWidget {
   }
 }
 
-class _PlaylistMosaic extends StatelessWidget {
-  const _PlaylistMosaic({required this.songs});
+class PlaylistMosaic extends StatelessWidget {
+  const PlaylistMosaic({super.key, required this.songs, this.dimension = 76});
   final List<MediaItem> songs;
+  final double dimension;
   @override
   Widget build(BuildContext context) {
     if (songs.isEmpty) {
       return Container(
-        width: 76,
-        height: 76,
+        width: dimension,
+        height: dimension,
         decoration: BoxDecoration(
           color: SonoraColors.raised,
           borderRadius: BorderRadius.circular(16),
@@ -266,8 +246,8 @@ class _PlaylistMosaic extends StatelessWidget {
       );
     }
     return SizedBox(
-      width: 76,
-      height: 76,
+      width: dimension,
+      height: dimension,
       child: GridView.count(
         crossAxisCount: 2,
         physics: const NeverScrollableScrollPhysics(),
@@ -275,7 +255,7 @@ class _PlaylistMosaic extends StatelessWidget {
           4,
           (index) => MediaArtwork.forItem(
             songs[index % songs.length],
-            dimension: 38,
+            dimension: dimension / 2,
             radius: index == 0 ? 12 : 4,
           ),
         ),
@@ -354,7 +334,7 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.isEditing ? 'Ubah nama playlist' : 'Playlist baru'),
+      title: Text(widget.isEditing ? 'Rename playlist' : 'New playlist'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,15 +345,15 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
             maxLength: 80,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: 'Nama playlist',
-              hintText: 'Misalnya, Teman perjalanan',
+              labelText: 'Playlist name',
+              hintText: 'For example, Road trip',
               errorText: error,
             ),
             onSubmitted: (_) => save(),
           ),
           const SizedBox(height: 8),
           Text(
-            'Playlist disimpan di perangkat ini.',
+            'Playlists are saved on this device.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
@@ -381,7 +361,7 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
       actions: [
         TextButton(
           onPressed: saving ? null : () => Navigator.pop(context),
-          child: const Text('Batal'),
+          child: const Text('Cancel'),
         ),
         FilledButton(
           onPressed: saving ? null : save,
@@ -391,7 +371,7 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Simpan'),
+              : const Text('Save'),
         ),
       ],
     );
@@ -413,22 +393,22 @@ class PlaylistDetailScreen extends StatelessWidget {
     if (playlist == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('Playlist tidak tersedia.')),
+        body: const Center(child: Text('Playlist unavailable.')),
       );
     }
     final songs = state.songsInPlaylist(playlistId);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Detail playlist'),
+        title: const Text('Playlist'),
         actions: [
           IconButton(
-            tooltip: 'Ubah nama playlist',
+            tooltip: 'Rename playlist',
             onPressed: () =>
                 showPlaylistNameDialog(context, playlist: playlist),
             icon: const Icon(Icons.edit_outlined),
           ),
           IconButton(
-            tooltip: 'Tambahkan lagu ke playlist',
+            tooltip: 'Add songs to playlist',
             onPressed: () => _showAddTracks(context, playlist),
             icon: const Icon(Icons.playlist_add_rounded),
           ),
@@ -439,7 +419,7 @@ class PlaylistDetailScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
           children: [
             const SizedBox(height: 12),
-            Center(child: _PlaylistMosaic(songs: songs)),
+            Center(child: PlaylistMosaic(songs: songs)),
             const SizedBox(height: 24),
             Text(
               playlist.name,
@@ -448,7 +428,7 @@ class PlaylistDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '${songs.length} lagu',
+              formatSongCount(songs.length),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: SonoraColors.muted),
@@ -465,12 +445,12 @@ class PlaylistDetailScreen extends StatelessWidget {
                             onOpenPlayer();
                           },
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Putar semua'),
+                    label: const Text('Play all'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 IconButton.filledTonal(
-                  tooltip: 'Putar playlist secara acak',
+                  tooltip: 'Shuffle playlist',
                   onPressed: songs.isEmpty
                       ? null
                       : () async {
@@ -487,7 +467,7 @@ class PlaylistDetailScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 32),
                 child: Center(
                   child: Text(
-                    'Belum ada lagu. Tambahkan melalui tombol di kanan atas.',
+                    'No songs yet. Add some with the button in the top right.',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -513,13 +493,13 @@ class PlaylistDetailScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          tooltip: 'Hapus ${song.title} dari playlist',
+                          tooltip: 'Remove ${song.title} from playlist',
                           onPressed: () async {
                             await state.removeFromPlaylist(playlistId, song.id);
                             if (!context.mounted) return;
                             showAppMessage(
                               context,
-                              'Lagu dihapus dari playlist.',
+                              'Song removed from playlist.',
                             );
                           },
                           icon: const Icon(Icons.close_rounded),
@@ -557,7 +537,7 @@ class PlaylistDetailScreen extends StatelessWidget {
         child: available.isEmpty
             ? const Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('Semua lagu di library sudah ada di playlist ini.'),
+                child: Text('Every song in your library is already in this playlist.'),
               )
             : ListView.builder(
                 shrinkWrap: true,
@@ -575,7 +555,7 @@ class PlaylistDetailScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       showAppMessage(
                         context,
-                        'Ditambahkan ke ${playlist.name}.',
+                        'Added to ${playlist.name}.',
                       );
                     },
                   );

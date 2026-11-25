@@ -9,7 +9,7 @@ import 'package:sonora/src/widgets/dynamic_island_nav.dart';
 import 'helpers.dart';
 
 void main() {
-  testWidgets('Home menampilkan lagu dari library, bukan data contoh', (
+  testWidgets('Home menampilkan playlist yang dibuat pengguna', (
     tester,
   ) async {
     final harness = await createHarness(
@@ -18,10 +18,16 @@ void main() {
         audioDraft('b.mp3', title: 'Blue Hours', artist: 'Nara'),
       ],
     );
+    await harness.state.createPlaylist('Night Drive');
+    await harness.state.addToPlaylist(
+      harness.state.playlists.single.id,
+      harness.state.songs.first.id,
+    );
     await pumpApp(tester, harness);
 
-    expect(find.text('Midnight in Jakarta'), findsWidgets);
-    expect(find.text('Baru ditambahkan'), findsOneWidget);
+    expect(find.text('Night Drive'), findsWidgets);
+    expect(find.text('1 song'), findsWidgets);
+    expect(find.text('Add Your Own Now!'), findsNothing);
     expect(find.text('Pratinjau antarmuka'), findsNothing);
     expect(find.byType(IslandMiniPlayer), findsNothing);
     expect(tester.takeException(), isNull);
@@ -31,8 +37,12 @@ void main() {
     final harness = await createHarness();
     await pumpApp(tester, harness);
 
-    expect(find.text('Impor musik'), findsOneWidget);
-    expect(find.text('Koleksimu. Tetap milikmu.'), findsOneWidget);
+    expect(find.text('Add Your Own Now!'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('nav-Library')));
+    await tester.pumpAndSettle();
+    expect(find.text('Import music'), findsOneWidget);
+    expect(find.text('Your collection. Still yours.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -49,7 +59,7 @@ void main() {
     expect(find.byType(IslandMiniPlayer), findsOneWidget);
     expect(harness.state.isPlaying, isTrue);
 
-    await tester.tap(find.byTooltip('Jeda'));
+    await tester.tap(find.byTooltip('Pause'));
     await tester.pumpAndSettle();
     expect(harness.state.isPlaying, isFalse);
     expect(tester.takeException(), isNull);
@@ -68,7 +78,7 @@ void main() {
     expect(find.text('NOW PLAYING'), findsOneWidget);
     expect(find.text('Midnight in Jakarta'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Putar'));
+    await tester.tap(find.byTooltip('Play'));
     await tester.pumpAndSettle();
     expect(harness.state.isPlaying, isTrue);
 
@@ -76,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(harness.state.position, greaterThan(Duration.zero));
 
-    await tester.tap(find.byTooltip('Jeda'));
+    await tester.tap(find.byTooltip('Pause'));
     await tester.pumpAndSettle();
     expect(harness.state.isPlaying, isFalse);
     expect(tester.takeException(), isNull);
@@ -97,15 +107,15 @@ void main() {
     await pumpScreen(tester, harness, const QueueScreen());
 
     expect(find.text(songs[0].title), findsWidgets);
-    await tester.tap(find.byTooltip('Hapus ${songs[0].title} dari antrean'));
+    await tester.tap(find.byTooltip('Remove ${songs[0].title} from queue'));
     await tester.pumpAndSettle();
     expect(harness.state.queueIds, [songs[1].id]);
 
-    await tester.tap(find.byTooltip('Hapus seluruh antrean'));
+    await tester.tap(find.byTooltip('Clear queue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Kosongkan'));
+    await tester.tap(find.text('Clear'));
     await tester.pumpAndSettle();
-    expect(find.text('Antrean masih kosong'), findsOneWidget);
+    expect(find.text('Your queue is empty'), findsOneWidget);
     expect(harness.state.queueIds, isEmpty);
     expect(tester.takeException(), isNull);
   });
@@ -120,14 +130,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nav-Playlist')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Buat playlist baru').first);
+    await tester.tap(find.byTooltip('Create new playlist').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Simpan'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('Nama playlist tidak boleh kosong.'), findsOneWidget);
+    expect(find.text('Playlist name cannot be empty.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Teman perjalanan');
-    await tester.tap(find.text('Simpan'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Teman perjalanan'), findsWidgets);
     expect(harness.state.playlists.single.name, 'Teman perjalanan');
@@ -153,7 +163,7 @@ void main() {
     );
 
     expect(find.text('Malam'), findsOneWidget);
-    await tester.tap(find.text('Putar semua'));
+    await tester.tap(find.text('Play all'));
     await tester.pumpAndSettle();
 
     expect(harness.state.queueIds, hasLength(2));
@@ -220,10 +230,10 @@ void main() {
     await pumpApp(tester, harness, size: const Size(360, 800));
 
     for (final (label, expected) in [
-      ('Library', 'Pustaka musik'),
-      ('Playlist', 'Suasana yang berbeda, satu koleksi.'),
-      ('Video', 'Ruang video'),
-      ('Settings', 'Pengaturan'),
+      ('Library', 'Music library'),
+      ('Playlist', 'Different moods, one collection.'),
+      ('Video', 'Video space'),
+      ('Settings', 'Settings'),
       ('Home', 'SONORA'),
     ]) {
       await tester.tap(find.byKey(ValueKey('nav-$label')));
@@ -259,7 +269,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'blue');
     await tester.pumpAndSettle();
-    expect(find.text('Hasil pencarian'), findsOneWidget);
+    expect(find.text('Search results'), findsOneWidget);
     expect(find.text('Blue Hours'), findsOneWidget);
     expect(find.text('Midnight in Jakarta'), findsNothing);
     expect(tester.takeException(), isNull);

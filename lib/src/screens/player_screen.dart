@@ -17,14 +17,14 @@ class PlayerScreen extends StatelessWidget {
     if (item == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('Belum ada media yang dipilih.')),
+        body: const Center(child: Text('No media selected.')),
       );
     }
     final favorite = state.favorites.contains(item.id);
     final repeatLabel = switch (state.repeat) {
-      SonoraRepeat.off => 'Ulangi: mati',
-      SonoraRepeat.one => 'Ulangi: satu lagu',
-      SonoraRepeat.all => 'Ulangi: semua',
+      SonoraRepeat.off => 'Repeat: off',
+      SonoraRepeat.one => 'Repeat: one song',
+      SonoraRepeat.all => 'Repeat: all',
     };
     return Scaffold(
       body: SafeArea(
@@ -40,7 +40,7 @@ class PlayerScreen extends StatelessWidget {
                     Row(
                       children: [
                         IconButton(
-                          tooltip: 'Tutup Now Playing',
+                          tooltip: 'Close Now Playing',
                           onPressed: () => Navigator.maybePop(context),
                           icon: const Icon(Icons.keyboard_arrow_down_rounded),
                         ),
@@ -56,7 +56,7 @@ class PlayerScreen extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Buka antrean',
+                          tooltip: 'Open queue',
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => SonoraScope(
@@ -123,8 +123,8 @@ class PlayerScreen extends StatelessWidget {
                         ),
                         IconButton(
                           tooltip: favorite
-                              ? 'Hapus dari favorit'
-                              : 'Tambahkan ke favorit',
+                              ? 'Remove from favorites'
+                              : 'Add to favorites',
                           onPressed: () => state.toggleFavorite(item.id),
                           icon: Icon(
                             favorite
@@ -144,7 +144,7 @@ class PlayerScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         IconButton(
-                          tooltip: state.shuffle ? 'Acak aktif' : 'Acak mati',
+                          tooltip: state.shuffle ? 'Shuffle on' : 'Shuffle off',
                           isSelected: state.shuffle,
                           onPressed: state.toggleShuffle,
                           icon: Icon(
@@ -155,7 +155,7 @@ class PlayerScreen extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Lagu sebelumnya',
+                          tooltip: 'Previous song',
                           iconSize: 32,
                           onPressed: state.previous,
                           icon: const Icon(Icons.skip_previous_rounded),
@@ -164,7 +164,7 @@ class PlayerScreen extends StatelessWidget {
                           width: 68,
                           height: 68,
                           child: IconButton.filled(
-                            tooltip: state.isPlaying ? 'Jeda' : 'Putar',
+                            tooltip: state.isPlaying ? 'Pause' : 'Play',
                             style: IconButton.styleFrom(
                               minimumSize: const Size(68, 68),
                               maximumSize: const Size(68, 68),
@@ -185,7 +185,7 @@ class PlayerScreen extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Lagu berikutnya',
+                          tooltip: 'Next song',
                           iconSize: 32,
                           onPressed: state.next,
                           icon: const Icon(Icons.skip_next_rounded),
@@ -209,9 +209,7 @@ class PlayerScreen extends StatelessWidget {
                     Row(
                       children: [
                         IconButton(
-                          tooltip: state.volume == 0
-                              ? 'Nyalakan suara'
-                              : 'Bisukan',
+                          tooltip: state.volume == 0 ? 'Unmute' : 'Mute',
                           onPressed: () =>
                               state.setVolume(state.volume == 0 ? .72 : 0),
                           icon: Icon(
@@ -226,11 +224,11 @@ class PlayerScreen extends StatelessWidget {
                             value: state.volume,
                             onChanged: state.setVolume,
                             semanticFormatterCallback: (value) =>
-                                'Volume ${(value * 100).round()} persen',
+                                'Volume ${(value * 100).round()} percent',
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Volume penuh',
+                          tooltip: 'Full volume',
                           onPressed: () => state.setVolume(1),
                           icon: const Icon(
                             Icons.volume_up_outlined,
@@ -246,7 +244,7 @@ class PlayerScreen extends StatelessWidget {
                           child: OutlinedButton.icon(
                             onPressed: () => state.enqueue(item.id),
                             icon: const Icon(Icons.add_to_queue_outlined),
-                            label: const Text('Antrean'),
+                            label: const Text('Queue'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -262,8 +260,8 @@ class PlayerScreen extends StatelessWidget {
                     if (!item.available) ...[
                       const SizedBox(height: 16),
                       Text(
-                        'Berkas media ini tidak ditemukan. Impor ulang atau '
-                        'hapus dari library.',
+                        'This media file was not found. Re-import it or '
+                        'remove it from your library.',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: SonoraColors.warning),
@@ -348,11 +346,11 @@ class QueueScreen extends StatelessWidget {
     final queue = state.queue;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Antrean'),
+        title: const Text('Queue'),
         actions: [
           if (queue.isNotEmpty)
             IconButton(
-              tooltip: 'Hapus seluruh antrean',
+              tooltip: 'Clear queue',
               onPressed: () => _confirmClear(context),
               icon: const Icon(Icons.clear_all_rounded),
             ),
@@ -367,7 +365,7 @@ class QueueScreen extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Dipilih saat ini',
+                    'Now playing',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -400,13 +398,13 @@ class QueueScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'Antrean masih kosong',
+                              'Your queue is empty',
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Tambahkan lagu melalui menu di Library atau '
-                              'Now Playing. Antrean tersimpan di perangkat.',
+                              'Add songs from the menu in your Library or '
+                              'Now Playing. Your queue is saved on this device.',
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(color: SonoraColors.muted),
@@ -431,7 +429,7 @@ class QueueScreen extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  tooltip: 'Hapus ${song.title} dari antrean',
+                                  tooltip: 'Remove ${song.title} from queue',
                                   onPressed: () =>
                                       state.removeFromQueueAt(index),
                                   icon: const Icon(Icons.close_rounded),
@@ -464,22 +462,22 @@ class QueueScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Kosongkan antrean?'),
+        title: const Text('Clear queue?'),
         content: const Text(
-          'Semua lagu berikutnya akan dihapus dari antrean. Media di library '
-          'tidak dihapus.',
+          'All upcoming songs will be removed from the queue. Your library is '
+          'not affected.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(dialogContext);
               state.clearQueue();
             },
-            child: const Text('Kosongkan'),
+            child: const Text('Clear'),
           ),
         ],
       ),

@@ -85,7 +85,7 @@ class SonoraState extends ChangeNotifier {
   bool _reduceMotion = false;
   bool _cyanAccent = false;
   bool _ready = false;
-  String _sort = 'Terbaru ditambahkan';
+  String _sort = 'Recently added';
   String? _notice;
   ImportProgress? _importProgress;
   List<MediaItem> _songs = const [];
@@ -303,7 +303,7 @@ class SonoraState extends ChangeNotifier {
     if (item.kind != MediaKind.audio) return;
     if (!item.available) {
       _notice =
-          'Berkas “${item.title}” tidak ditemukan. Impor ulang atau hapus dari library.';
+          'File “${item.title}” was not found. Re-import it or remove it from your library.';
       _notify();
       return;
     }
@@ -334,7 +334,7 @@ class SonoraState extends ChangeNotifier {
       _loadedId = null;
       _playing = false;
       _notice =
-          'Berkas “${item.title}” tidak dapat diputar. Media ditandai tidak tersedia.';
+          'File “${item.title}” could not be played. It has been marked unavailable.';
       await backend.media.markUnavailable(item.id);
       await _reloadLibrary();
       _notify();
@@ -612,7 +612,7 @@ class SonoraState extends ChangeNotifier {
   Future<ImportReport?> importMedia(MediaKind kind) async {
     final service = library;
     if (service == null) {
-      _notice = 'Impor media tidak tersedia pada sesi ini.';
+      _notice = 'Media import is unavailable in this session.';
       _notify();
       return null;
     }
@@ -634,7 +634,7 @@ class SonoraState extends ChangeNotifier {
       return null;
     } catch (error) {
       debugPrint('SONORA: impor gagal ($error)');
-      _notice = 'Impor tidak dapat diselesaikan. Coba lagi.';
+      _notice = 'Import could not be completed. Try again.';
       return null;
     } finally {
       _importProgress = null;
@@ -663,7 +663,7 @@ class SonoraState extends ChangeNotifier {
       await _reloadQueue();
     } catch (error) {
       debugPrint('SONORA: media gagal dihapus ($error)');
-      _notice = 'Media tidak dapat dihapus. Coba lagi.';
+      _notice = 'The media item could not be removed. Try again.';
       _notify();
     }
   }
@@ -686,7 +686,7 @@ class SonoraState extends ChangeNotifier {
       return removed;
     } catch (error) {
       debugPrint('SONORA: media tidak tersedia gagal dibersihkan ($error)');
-      _notice = 'Media tidak tersedia tidak dapat dibersihkan.';
+      _notice = 'Unavailable media could not be cleaned up.';
       _notify();
       return 0;
     }
@@ -709,11 +709,11 @@ class SonoraState extends ChangeNotifier {
 
   Future<String?> createPlaylist(String name) async {
     final normalized = name.trim();
-    if (normalized.isEmpty) return 'Nama playlist tidak boleh kosong.';
+    if (normalized.isEmpty) return 'Playlist name cannot be empty.';
     if (_playlists.any(
       (playlist) => playlist.name.toLowerCase() == normalized.toLowerCase(),
     )) {
-      return 'Nama playlist sudah digunakan.';
+      return 'That playlist name is already in use.';
     }
     try {
       await backend.playlists.create(normalized);
@@ -723,7 +723,7 @@ class SonoraState extends ChangeNotifier {
       return error.message;
     } catch (error) {
       debugPrint('SONORA: playlist gagal dibuat ($error)');
-      return 'Playlist tidak dapat dibuat. Coba lagi.';
+      return 'The playlist could not be created. Try again.';
     }
   }
 
@@ -735,12 +735,12 @@ class SonoraState extends ChangeNotifier {
     List<String> mediaIds,
   ) async {
     final normalized = name.trim();
-    if (normalized.isEmpty) return 'Nama playlist tidak boleh kosong.';
-    if (mediaIds.isEmpty) return 'Pilih minimal satu lagu yang cocok.';
+    if (normalized.isEmpty) return 'Playlist name cannot be empty.';
+    if (mediaIds.isEmpty) return 'Select at least one matching song.';
     if (_playlists.any(
       (playlist) => playlist.name.toLowerCase() == normalized.toLowerCase(),
     )) {
-      return 'Nama playlist sudah digunakan.';
+      return 'That playlist name is already in use.';
     }
     try {
       await backend.playlists.createWithTracks(normalized, mediaIds);
@@ -750,19 +750,19 @@ class SonoraState extends ChangeNotifier {
       return error.message;
     } catch (error) {
       debugPrint('SONORA: playlist dari tautan gagal dibuat ($error)');
-      return 'Playlist tidak dapat dibuat. Coba lagi.';
+      return 'The playlist could not be created. Try again.';
     }
   }
 
   Future<String?> renamePlaylist(String id, String name) async {
     final normalized = name.trim();
-    if (normalized.isEmpty) return 'Nama playlist tidak boleh kosong.';
+    if (normalized.isEmpty) return 'Playlist name cannot be empty.';
     if (_playlists.any(
       (playlist) =>
           playlist.id != id &&
           playlist.name.toLowerCase() == normalized.toLowerCase(),
     )) {
-      return 'Nama playlist sudah digunakan.';
+      return 'That playlist name is already in use.';
     }
     try {
       await backend.playlists.rename(id, normalized);
@@ -772,7 +772,7 @@ class SonoraState extends ChangeNotifier {
       return error.message;
     } catch (error) {
       debugPrint('SONORA: playlist gagal diubah ($error)');
-      return 'Nama playlist tidak dapat diubah. Coba lagi.';
+      return 'The playlist could not be renamed. Try again.';
     }
   }
 
@@ -782,7 +782,7 @@ class SonoraState extends ChangeNotifier {
       await _reloadPlaylists();
     } catch (error) {
       debugPrint('SONORA: playlist gagal dihapus ($error)');
-      _notice = 'Playlist tidak dapat dihapus. Coba lagi.';
+      _notice = 'The playlist could not be deleted. Try again.';
       _notify();
     }
   }
@@ -796,7 +796,7 @@ class SonoraState extends ChangeNotifier {
       _notify();
     } catch (error) {
       debugPrint('SONORA: lagu gagal ditambahkan ($error)');
-      _notice = 'Lagu tidak dapat ditambahkan ke playlist.';
+      _notice = 'The song could not be added to the playlist.';
       _notify();
     }
   }
@@ -807,7 +807,7 @@ class SonoraState extends ChangeNotifier {
       await _reloadPlaylists();
     } catch (error) {
       debugPrint('SONORA: lagu gagal dihapus dari playlist ($error)');
-      _notice = 'Lagu tidak dapat dihapus dari playlist.';
+      _notice = 'The song could not be removed from the playlist.';
       _notify();
     }
   }
@@ -822,7 +822,7 @@ class SonoraState extends ChangeNotifier {
       await _reloadPlaylists();
     } catch (error) {
       debugPrint('SONORA: urutan playlist gagal diubah ($error)');
-      _notice = 'Urutan lagu tidak dapat diubah.';
+      _notice = 'The song order could not be changed.';
       _notify();
     }
   }
@@ -833,14 +833,14 @@ class SonoraState extends ChangeNotifier {
     try {
       await backend.queue.enqueue(id, sourceType: 'library');
       await _reloadQueue();
-      _notice = 'Ditambahkan ke antrean.';
+      _notice = 'Added to queue.';
       _notify();
     } on SonoraDataException catch (error) {
       _notice = error.message;
       _notify();
     } catch (error) {
       debugPrint('SONORA: gagal menambah antrean ($error)');
-      _notice = 'Lagu tidak dapat ditambahkan ke antrean.';
+      _notice = 'The song could not be added to the queue.';
       _notify();
     }
   }
@@ -919,7 +919,7 @@ class SonoraState extends ChangeNotifier {
       _notify();
     } catch (error) {
       debugPrint('SONORA: library gagal dibaca ($error)');
-      _notice = 'Library tidak dapat dibaca dari penyimpanan lokal.';
+      _notice = 'The library could not be read from local storage.';
     }
   }
 
@@ -941,7 +941,7 @@ class SonoraState extends ChangeNotifier {
       _notify();
     } catch (error) {
       debugPrint('SONORA: playlist gagal dibaca ($error)');
-      _notice = 'Playlist tidak dapat dibaca dari penyimpanan lokal.';
+      _notice = 'Playlists could not be read from local storage.';
     }
   }
 
@@ -953,15 +953,15 @@ class SonoraState extends ChangeNotifier {
       _notify();
     } catch (error) {
       debugPrint('SONORA: antrean gagal dibaca ($error)');
-      _notice = 'Antrean tidak dapat dibaca dari penyimpanan lokal.';
+      _notice = 'The queue could not be read from local storage.';
     }
   }
 
   MediaItem _toItem(MediaRow row) => MediaItem(
     id: row.id,
     title: row.title,
-    artist: row.artist ?? 'Artis tidak diketahui',
-    album: row.album ?? 'Album tidak diketahui',
+    artist: row.artist ?? 'Unknown artist',
+    album: row.album ?? 'Unknown album',
     duration: row.durationMs == null ? 0 : (row.durationMs! / 1000).round(),
     uri: row.uri,
     artworkPath: row.artworkPath,
@@ -1004,7 +1004,7 @@ class SonoraScope extends InheritedNotifier<SonoraState> {
 
   static SonoraState of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<SonoraScope>();
-    assert(scope != null, 'SonoraScope tidak ditemukan.');
+    assert(scope != null, 'SonoraScope not found.');
     return scope!.notifier!;
   }
 }

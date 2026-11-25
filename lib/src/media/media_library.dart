@@ -80,8 +80,8 @@ class FilePickerMediaPicker implements MediaPicker {
     try {
       files = await FilePicker.pickFiles(
         dialogTitle: type == MediaType.audio
-            ? 'Pilih berkas musik'
-            : 'Pilih berkas video',
+            ? 'Select music files'
+            : 'Select video files',
         type: FileType.custom,
         allowedExtensions: type == MediaType.audio
             ? audioExtensions
@@ -89,7 +89,7 @@ class FilePickerMediaPicker implements MediaPicker {
       );
     } catch (error) {
       throw MediaImportException(
-        'Pemilih berkas tidak dapat dibuka. Coba lagi dari layar ini.',
+        'The file picker could not be opened. Try again from this screen.',
       );
     }
     if (files.isEmpty) return const [];
@@ -155,8 +155,8 @@ class MediaStorage {
         }
       } else {
         throw MediaImportException(
-          'Berkas “${picked.fileName}” tidak dapat dibaca dari penyedia '
-          'dokumen. Coba salin berkas ke penyimpanan perangkat lebih dulu.',
+          'File “${picked.fileName}” could not be read from the document '
+          'provider. Copy it to device storage first.',
         );
       }
       // Salinan kosong atau terpotong berarti impor gagal, meski tidak ada
@@ -167,22 +167,22 @@ class MediaStorage {
       if (copied == 0) {
         _discard(target);
         throw MediaImportException(
-          'Berkas “${picked.fileName}” kosong sehingga tidak dapat '
-          'disalin. Periksa berkas aslinya lalu coba lagi.',
+          'File “${picked.fileName}” is empty and cannot be copied. Check the '
+          'original file and try again.',
         );
       }
       if (picked.sizeBytes > 0 && copied != picked.sizeBytes) {
         _discard(target);
         throw MediaImportException(
-          'Salinan “${picked.fileName}” tidak utuh '
-          '($copied dari ${picked.sizeBytes} byte). Coba impor ulang.',
+          'The copy of “${picked.fileName}” is incomplete '
+          '($copied of ${picked.sizeBytes} bytes). Try importing again.',
         );
       }
     } on FileSystemException {
       _discard(target);
       throw MediaImportException(
-        'Berkas “${picked.fileName}” tidak dapat dibaca. Periksa izin akses '
-        'berkas lalu coba lagi.',
+        'File “${picked.fileName}” could not be read. Check file permissions '
+        'and try again.',
       );
     }
     return target.path;

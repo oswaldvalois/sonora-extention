@@ -52,7 +52,7 @@ class MediaRepository {
           ImportOutcome(
             draft,
             ImportStatus.duplicate,
-            reason: 'Media sudah ada di library.',
+            reason: 'This media is already in your library.',
           ),
         );
         continue;
@@ -142,15 +142,15 @@ class MediaRepository {
   )..where((t) => t.availability.equals('unavailable'))).go();
 
   String? _validate(MediaDraft draft) {
-    if (draft.uri.trim().isEmpty) return 'URI media kosong.';
-    if (draft.fileName.trim().isEmpty) return 'Nama berkas kosong.';
+    if (draft.uri.trim().isEmpty) return 'Media URI is empty.';
+    if (draft.fileName.trim().isEmpty) return 'File name is empty.';
     final extension = p.extension(draft.fileName).toLowerCase();
     final allowed = draft.mediaType == MediaType.audio
         ? _audioExtensions
         : _videoExtensions;
     if (!allowed.contains(extension)) {
-      final label = extension.isEmpty ? 'tanpa ekstensi' : extension;
-      return 'Format $label tidak didukung untuk media '
+      final label = extension.isEmpty ? 'no extension' : extension;
+      return 'Format $label is not supported for media '
           '${draft.mediaType.value}.';
     }
     final mime = draft.mimeType?.trim().toLowerCase();
@@ -159,13 +159,13 @@ class MediaRepository {
       final looksLikeMedia =
           mime.startsWith('audio/') || mime.startsWith('video/');
       if (!looksLikeMedia || !mime.startsWith(expectedPrefix)) {
-        return 'MIME type tidak sesuai dengan jenis media.';
+        return 'MIME type does not match the media type.';
       }
     }
     final duration = draft.durationMs;
-    if (duration != null && duration < 0) return 'Durasi media tidak valid.';
+    if (duration != null && duration < 0) return 'Media duration is invalid.';
     final size = draft.fileSizeBytes;
-    if (size != null && size < 0) return 'Ukuran berkas tidak valid.';
+    if (size != null && size < 0) return 'File size is invalid.';
     return null;
   }
 
@@ -320,7 +320,7 @@ class PlaylistRepository {
       if (!unique.contains(mediaId)) unique.add(mediaId);
     }
     if (unique.isEmpty) {
-      throw SonoraDataException('Tidak ada lagu untuk playlist.');
+      throw SonoraDataException('No songs were provided for the playlist.');
     }
     return _db.transaction(() async {
       final rows = await (_db.select(
@@ -328,7 +328,7 @@ class PlaylistRepository {
       )..where((t) => t.id.isIn(unique))).get();
       final found = {for (final row in rows) row.id};
       if (found.length != unique.length) {
-        throw SonoraDataException('Sebagian lagu tidak ditemukan di library.');
+        throw SonoraDataException('Some songs were not found in the library.');
       }
       final id = _newId();
       final now = _clock().millisecondsSinceEpoch;
@@ -369,7 +369,7 @@ class PlaylistRepository {
           ),
         );
     if (affected == 0) {
-      throw SonoraDataException('Playlist tidak ditemukan.');
+      throw SonoraDataException('Playlist not found.');
     }
   }
 
@@ -382,13 +382,13 @@ class PlaylistRepository {
     await _db.transaction(() async {
       final playlist = await byId(playlistId);
       if (playlist == null) {
-        throw SonoraDataException('Playlist tidak ditemukan.');
+        throw SonoraDataException('Playlist not found.');
       }
       final media = await (_db.select(
         _db.mediaItems,
       )..where((t) => t.id.equals(mediaId))).getSingleOrNull();
       if (media == null) {
-        throw SonoraDataException('Media tidak ditemukan di library.');
+        throw SonoraDataException('Media not found in the library.');
       }
       final existing =
           await (_db.select(_db.playlistItems)..where(
@@ -397,7 +397,7 @@ class PlaylistRepository {
               ))
               .getSingleOrNull();
       if (existing != null) {
-        throw SonoraDataException('Lagu sudah ada di playlist ini.');
+        throw SonoraDataException('This song is already in the playlist.');
       }
       final nextPosition = await _nextPosition(playlistId);
       await _db
@@ -430,7 +430,7 @@ class PlaylistRepository {
     await _db.transaction(() async {
       final rows = await _orderedItems(playlistId);
       if (oldIndex < 0 || oldIndex >= rows.length) {
-        throw SonoraDataException('Posisi track tidak valid.');
+        throw SonoraDataException('Track position is invalid.');
       }
       final bounded = newIndex.clamp(0, rows.length - 1);
       if (bounded == oldIndex) return;
@@ -497,11 +497,11 @@ class PlaylistRepository {
   String _validatedName(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
-      throw SonoraDataException('Nama playlist tidak boleh kosong.');
+      throw SonoraDataException('Playlist name cannot be empty.');
     }
     if (trimmed.length > maxNameLength) {
       throw SonoraDataException(
-        'Nama playlist maksimal $maxNameLength karakter.',
+        'Playlist name must be at most $maxNameLength characters.',
       );
     }
     return trimmed;
@@ -542,12 +542,12 @@ class QueueRepository {
         _db.mediaItems,
       )..where((t) => t.id.equals(mediaId))).getSingleOrNull();
       if (media == null) {
-        throw SonoraDataException('Media tidak ditemukan di library.');
+        throw SonoraDataException('Media not found in the library.');
       }
       if (sourceType != null &&
           sourceType != 'library' &&
           sourceType != 'playlist') {
-        throw SonoraDataException('Sumber antrean tidak dikenal.');
+        throw SonoraDataException('Unknown queue source.');
       }
       final nextPosition = await _nextPosition();
       await _db
@@ -568,7 +568,7 @@ class QueueRepository {
     await _db.transaction(() async {
       final rows = await _orderedItems();
       if (position < 0 || position >= rows.length) {
-        throw SonoraDataException('Posisi antrean tidak valid.');
+        throw SonoraDataException('Queue position is invalid.');
       }
       await (_db.delete(
         _db.queueItems,
@@ -581,7 +581,7 @@ class QueueRepository {
     await _db.transaction(() async {
       final rows = await _orderedItems();
       if (oldIndex < 0 || oldIndex >= rows.length) {
-        throw SonoraDataException('Posisi antrean tidak valid.');
+        throw SonoraDataException('Queue position is invalid.');
       }
       final bounded = newIndex.clamp(0, rows.length - 1);
       if (bounded == oldIndex) return;
@@ -651,13 +651,13 @@ class PlaybackStateRepository {
     double volume = 1,
   }) async {
     if (positionMs < 0) {
-      throw SonoraDataException('Posisi pemutaran tidak valid.');
+      throw SonoraDataException('Playback position is invalid.');
     }
     if (!const {'off', 'one', 'all'}.contains(repeatMode)) {
-      throw SonoraDataException('Mode repeat tidak dikenal.');
+      throw SonoraDataException('Unknown repeat mode.');
     }
     if (volume < 0 || volume > 1) {
-      throw SonoraDataException('Volume harus di antara 0 dan 1.');
+      throw SonoraDataException('Volume must be between 0 and 1.');
     }
     await _db
         .into(_db.playbackStates)
@@ -699,7 +699,7 @@ class SettingsRepository {
   Future<void> write(String key, String value) async {
     final trimmedKey = key.trim();
     if (trimmedKey.isEmpty) {
-      throw SonoraDataException('Kunci pengaturan tidak boleh kosong.');
+      throw SonoraDataException('Setting key cannot be empty.');
     }
     await _db
         .into(_db.appSettings)

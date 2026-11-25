@@ -20,7 +20,7 @@ Future<void> main() async {
     builder: SonoraAudioHandler.new,
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'id.sonora.sonora.audio',
-      androidNotificationChannelName: 'Pemutaran SONORA',
+      androidNotificationChannelName: 'SONORA playback',
       androidNotificationOngoing: true,
       androidStopForegroundOnPause: true,
     ),
@@ -43,8 +43,8 @@ Future<void> main() async {
     // dipakai, dengan pemberitahuan bahwa perubahan tidak tersimpan.
     debugPrint('SONORA: database gagal dibuka ($error)');
     startupWarning =
-        'Penyimpanan lokal tidak dapat dibuka. Perubahan pada sesi ini tidak '
-        'akan tersimpan setelah aplikasi ditutup.';
+        'Local storage could not be opened. Changes made in this session will '
+        'not be saved after the app closes.';
     backend = SonoraBackend(SonoraDatabase(NativeDatabase.memory()));
   }
 
@@ -59,8 +59,8 @@ Future<void> main() async {
   } catch (error) {
     debugPrint('SONORA: penyimpanan media tidak siap ($error)');
     startupWarning ??=
-        'Folder media aplikasi tidak dapat disiapkan. Impor dinonaktifkan '
-        'pada sesi ini.';
+        'The app media folder could not be prepared. Importing is disabled '
+        'for this session.';
   }
 
   final state = SonoraState(

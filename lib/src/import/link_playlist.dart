@@ -83,7 +83,7 @@ class IoLinkHttp implements LinkHttp {
       final body = await utf8.decodeStream(response).timeout(timeout);
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw LinkImportException(
-          'Tautan tidak dapat dibuka (HTTP ${response.statusCode}).',
+          'The link could not be opened (HTTP ${response.statusCode}).',
         );
       }
       final finalUri = response.redirects.isEmpty
@@ -94,15 +94,15 @@ class IoLinkHttp implements LinkHttp {
       rethrow;
     } on TimeoutException {
       throw const LinkImportException(
-        'Tautan terlalu lama dijawab. Periksa koneksi lalu coba lagi.',
+        'The link took too long to respond. Check your connection and try again.',
       );
     } on SocketException {
       throw const LinkImportException(
-        'Tidak ada koneksi internet atau tautan tidak dapat dijangkau.',
+        'No internet connection, or the link could not be reached.',
       );
     } on HttpException {
       throw const LinkImportException(
-        'Tautan tidak dapat dibuka. Periksa alamatnya lalu coba lagi.',
+        'The link could not be opened. Check the address and try again.',
       );
     }
   }
@@ -120,7 +120,7 @@ class IoLinkHttp implements LinkHttp {
       final text = await utf8.decodeStream(response).timeout(timeout);
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw LinkImportException(
-          'YouTube menolak permintaan (HTTP ${response.statusCode}).',
+          'YouTube rejected the request (HTTP ${response.statusCode}).',
         );
       }
       return text;
@@ -128,14 +128,14 @@ class IoLinkHttp implements LinkHttp {
       rethrow;
     } on TimeoutException {
       throw const LinkImportException(
-        'YouTube terlalu lama menjawab. Coba lagi.',
+        'YouTube took too long to respond. Try again.',
       );
     } on SocketException {
       throw const LinkImportException(
-        'Tidak ada koneksi internet atau YouTube tidak dapat dijangkau.',
+        'No internet connection, or YouTube could not be reached.',
       );
     } on HttpException {
-      throw const LinkImportException('YouTube tidak dapat dijangkau.');
+      throw const LinkImportException('YouTube could not be reached.');
     }
   }
 
@@ -170,13 +170,13 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
     final uri = Uri.tryParse(trimmed);
     if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
       throw const LinkImportException(
-        'Masukkan tautan lengkap yang diawali https://',
+        'Enter a full link starting with https://',
       );
     }
     if (_isSpotifyHost(uri.host)) return _readSpotify(uri);
     if (_isYouTubeHost(uri.host)) return _readYouTube(uri);
     throw const LinkImportException(
-      'Hanya tautan Spotify dan YouTube yang didukung.',
+      'Only Spotify and YouTube links are supported.',
     );
   }
 
@@ -204,7 +204,7 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
       target = page.uri;
       if (!_isSpotifyHost(target.host)) {
         throw const LinkImportException(
-          'Tautan pendek Spotify tidak menuju halaman Spotify.',
+          'The Spotify short link does not lead to a Spotify page.',
         );
       }
     }
@@ -214,13 +214,15 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
     final index = parts.indexWhere(types.contains);
     if (index == -1 || index + 1 >= parts.length) {
       throw const LinkImportException(
-        'Tautan Spotify harus menunjuk playlist, album, atau lagu.',
+        'A Spotify link must point to a playlist, album, or track.',
       );
     }
     final type = parts[index];
     final id = parts[index + 1];
     if (!RegExp(r'^[A-Za-z0-9]+$').hasMatch(id)) {
-      throw const LinkImportException('ID Spotify pada tautan tidak valid.');
+      throw const LinkImportException(
+        'The Spotify ID in the link is invalid.',
+      );
     }
     final page = await _http.get(
       Uri.https('open.spotify.com', '/embed/$type/$id'),
@@ -235,8 +237,8 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
     ).firstMatch(html);
     if (match == null) {
       throw const LinkImportException(
-        'Halaman Spotify tidak dapat dibaca. Tautan mungkin privat atau '
-        'struktur halamannya berubah.',
+        'The Spotify page could not be read. The link may be private, or the '
+        'page structure has changed.',
       );
     }
     Map<String, dynamic> entity;
@@ -247,12 +249,12 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
           <String, dynamic>{};
     } on FormatException {
       throw const LinkImportException(
-        'Data halaman Spotify tidak dapat dibaca.',
+        'The Spotify page data could not be read.',
       );
     }
     final type = entity['type'] as String? ?? '';
     final title =
-        _clean(entity['title']) ?? _clean(entity['name']) ?? 'Playlist Spotify';
+        _clean(entity['title']) ?? _clean(entity['name']) ?? 'Spotify playlist';
     final tracks = <RemoteTrack>[];
     final rawTracks = entity['trackList'];
     if (rawTracks is List) {
@@ -282,7 +284,7 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
     }
     if (tracks.isEmpty) {
       throw const LinkImportException(
-        'Tautan Spotify ini tidak berisi lagu yang dapat dibaca.',
+        'This Spotify link contains no readable songs.',
       );
     }
     final limited = tracks.take(spotifyLimit).toList(growable: false);
@@ -291,7 +293,7 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
       title: title,
       tracks: limited,
       note: tracks.length >= spotifyLimit
-          ? 'Spotify hanya menyediakan $spotifyLimit lagu pertama.'
+          ? 'Spotify only provides the first $spotifyLimit songs.'
           : null,
     );
   }
@@ -320,13 +322,15 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
       return _readYouTubePlaylist(listId);
     }
     throw const LinkImportException(
-      'Tautan YouTube harus menunjuk playlist atau video.',
+      'A YouTube link must point to a playlist or video.',
     );
   }
 
   Future<RemotePlaylist> _readYouTubePlaylist(String listId) async {
     if (!RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(listId)) {
-      throw const LinkImportException('ID playlist YouTube tidak valid.');
+      throw const LinkImportException(
+        'The YouTube playlist ID is invalid.',
+      );
     }
     final page = await _http.get(
       Uri.https('www.youtube.com', '/playlist', {
@@ -336,7 +340,7 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
       }),
     );
     final data = _youtubeInitialData(page.body);
-    final title = _youtubePlaylistTitle(data) ?? 'Playlist YouTube';
+    final title = _youtubePlaylistTitle(data) ?? 'YouTube playlist';
     final tracks = <RemoteTrack>[];
     final seen = <String>{};
     _collectYouTubeTracks(data, tracks, seen);
@@ -384,7 +388,7 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
     }
     if (tracks.isEmpty) {
       throw const LinkImportException(
-        'Playlist YouTube ini tidak berisi video yang dapat dibaca.',
+        'This YouTube playlist contains no readable videos.',
       );
     }
     final limited = tracks.take(youtubeLimit).toList(growable: false);
@@ -394,14 +398,14 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
       title: title,
       tracks: limited,
       note: truncated
-          ? 'Daftar dipotong pada $youtubeLimit lagu pertama.'
+          ? 'The list was truncated to the first $youtubeLimit songs.'
           : null,
     );
   }
 
   Future<RemotePlaylist> _readYouTubeVideo(String videoId) async {
     if (!RegExp(r'^[A-Za-z0-9_-]{6,20}$').hasMatch(videoId)) {
-      throw const LinkImportException('ID video YouTube tidak valid.');
+      throw const LinkImportException('The YouTube video ID is invalid.');
     }
     final page = await _http.get(
       Uri.https('www.youtube.com', '/watch', {
@@ -412,24 +416,28 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
     );
     final jsonText = _jsonAfter(page.body, 'var ytInitialPlayerResponse = ');
     if (jsonText == null) {
-      throw const LinkImportException('Data video YouTube tidak dapat dibaca.');
+      throw const LinkImportException(
+        'The YouTube video data could not be read.',
+      );
     }
     Map<String, dynamic> data;
     try {
       data = jsonDecode(jsonText) as Map<String, dynamic>;
     } on FormatException {
-      throw const LinkImportException('Data video YouTube tidak dapat dibaca.');
+      throw const LinkImportException(
+        'The YouTube video data could not be read.',
+      );
     }
     final details = data['videoDetails'];
     if (details is! Map) {
       throw const LinkImportException(
-        'Video YouTube ini tidak dapat dibaca. Mungkin video privat atau '
-        'dibatasi usia.',
+        'This YouTube video could not be read. It may be private or '
+        'age-restricted.',
       );
     }
     final title = _clean(details['title']);
     if (title == null) {
-      throw const LinkImportException('Judul video YouTube tidak ditemukan.');
+      throw const LinkImportException('The YouTube video title was not found.');
     }
     return RemotePlaylist(
       source: LinkSource.youtube,
@@ -437,7 +445,7 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
       tracks: [
         RemoteTrack(title: title, artist: _clean(details['author']) ?? ''),
       ],
-      note: 'Tautan video tunggal: hanya satu lagu yang dibaca.',
+      note: 'Single video link: only one song was read.',
     );
   }
 
@@ -448,7 +456,8 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
     final start = html.indexOf(marker);
     if (start == -1) {
       throw const LinkImportException(
-        'Halaman YouTube tidak dapat dibaca. Struktur halaman mungkin berubah.',
+        'The YouTube page could not be read. The page structure may have '
+        'changed.',
       );
     }
     var index = start + marker.length;
@@ -456,29 +465,29 @@ class HttpLinkPlaylistReader implements LinkPlaylistReader {
       index++;
     }
     if (index >= html.length) {
-      throw const LinkImportException('Halaman YouTube tidak lengkap.');
+      throw const LinkImportException('The YouTube page is incomplete.');
     }
     String jsonText;
     final first = html[index];
     if (first == "'" || first == '"') {
       final raw = _quotedString(html, index, first);
       if (raw == null) {
-        throw const LinkImportException('Data YouTube tidak lengkap.');
+        throw const LinkImportException('The YouTube data is incomplete.');
       }
       jsonText = _decodeJsString(raw);
     } else if (first == '{') {
       final object = _jsonObjectAt(html, index);
       if (object == null) {
-        throw const LinkImportException('Data YouTube tidak lengkap.');
+        throw const LinkImportException('The YouTube data is incomplete.');
       }
       jsonText = object;
     } else {
-      throw const LinkImportException('Format data YouTube tidak dikenali.');
+      throw const LinkImportException('The YouTube data format is not recognized.');
     }
     try {
       return jsonDecode(jsonText) as Map<String, dynamic>;
     } on FormatException {
-      throw const LinkImportException('Data YouTube tidak dapat dibaca.');
+      throw const LinkImportException('The YouTube data could not be read.');
     }
   }
 

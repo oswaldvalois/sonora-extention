@@ -1,7 +1,7 @@
 name: sonora
 description: "Pemutar musik dan video lokal offline-first untuk Android."
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.13.7

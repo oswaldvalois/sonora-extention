@@ -13,15 +13,16 @@ void main() {
     await pumpApp(tester, harness);
 
     expect(find.text('SONORA'), findsOneWidget);
-    expect(find.text('Dengarkan yang\nkamu simpan.'), findsOneWidget);
+    expect(find.text('Your playlists'), findsOneWidget);
+    expect(find.text('Add Your Own Now!'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('nav-Library')));
     await tester.pumpAndSettle();
-    expect(find.text('Pustaka musik'), findsOneWidget);
+    expect(find.text('Music library'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('nav-Settings')));
     await tester.pumpAndSettle();
-    expect(find.text('Pengaturan'), findsOneWidget);
+    expect(find.text('Settings'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

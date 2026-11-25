@@ -122,7 +122,7 @@ void main() {
         expect(report.rejectedCount, 3);
         expect(
           report.rejected.map((outcome) => outcome.reason),
-          contains('MIME type tidak sesuai dengan jenis media.'),
+          contains('MIME type does not match the media type.'),
         );
         expect(await media.all(), hasLength(1));
       },

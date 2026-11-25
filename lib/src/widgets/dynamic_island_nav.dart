@@ -263,7 +263,7 @@ class IslandMiniPlayer extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     IconButton(
-                      tooltip: playing ? 'Jeda' : 'Putar',
+                      tooltip: playing ? 'Pause' : 'Play',
                       onPressed: onTogglePlay,
                       icon: AnimatedSwitcher(
                         duration: reduceMotion

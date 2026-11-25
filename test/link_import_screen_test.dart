@@ -80,16 +80,16 @@ void main() {
       find.byType(TextField).first,
       'https://open.spotify.com/playlist/abc',
     );
-    await tester.tap(find.text('Muat daftar lagu'));
+    await tester.tap(find.text('Load song list'));
     await tester.pumpAndSettle();
 
     expect(reader.calls, 1);
     expect(find.text('SWIM'), findsOneWidget);
-    expect(find.textContaining('Cocok: Swim'), findsOneWidget);
-    expect(find.text('Belum ada di library'), findsOneWidget);
-    expect(find.text('Buat playlist (1 lagu)'), findsOneWidget);
+    expect(find.textContaining('Match: Swim'), findsOneWidget);
+    expect(find.text('Not in your library'), findsOneWidget);
+    expect(find.text('Create playlist (1 song)'), findsOneWidget);
 
-    final createButton = find.text('Buat playlist (1 lagu)');
+    final createButton = find.text('Create playlist (1 song)');
     await tester.ensureVisible(createButton);
     await tester.pumpAndSettle();
     await tester.tap(createButton);

@@ -6,6 +6,8 @@ import '../data/models.dart';
 import '../media/media_item.dart';
 import '../theme.dart';
 
+String formatSongCount(int count) => '$count ${count == 1 ? 'song' : 'songs'}';
+
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.title, {super.key, this.action, this.onAction});
   final String title;
@@ -30,7 +32,7 @@ class LocalSearchField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onChanged,
-    this.hint = 'Cari judul, artis, atau album',
+    this.hint = 'Search songs, artists, or albums',
     this.onClear,
   });
   final TextEditingController controller;
@@ -51,7 +53,7 @@ class LocalSearchField extends StatelessWidget {
           suffixIcon: value.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Hapus pencarian',
+                  tooltip: 'Clear search',
                   onPressed: () {
                     controller.clear();
                     onChanged('');
@@ -83,7 +85,7 @@ class MediaListTile extends StatelessWidget {
     final isSelected = state.selected?.id == item.id;
     final subtitle = item.available
         ? '${item.artist}  •  ${formatDuration(item.duration)}'
-        : 'Berkas tidak ditemukan  •  impor ulang atau hapus';
+        : 'File not found  •  re-import or remove';
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: InkWell(
@@ -152,7 +154,7 @@ class MediaListTile extends StatelessWidget {
               const SizedBox(width: 4),
               trailing ??
                   IconButton(
-                    tooltip: 'Opsi ${item.title}',
+                    tooltip: 'Options for ${item.title}',
                     onPressed: onMenu,
                     icon: const Icon(Icons.more_vert_rounded),
                   ),
@@ -225,16 +227,16 @@ class EmptyLibrary extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 isVideo
-                    ? 'Video kamu, tanpa streaming.'
-                    : 'Koleksimu. Tetap milikmu.',
+                    ? 'Your videos, no streaming.'
+                    : 'Your collection. Still yours.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 12),
               Text(
                 isVideo
-                    ? 'Impor MP4 dari perangkat dan nikmati koleksi tanpa koneksi internet.'
-                    : 'Impor musik dari perangkat. Berkas asli tetap di tempatnya, tanpa unggah ke server.',
+                    ? 'Import MP4s from your device and enjoy your collection without an internet connection.'
+                    : 'Import music from your device. Original files stay where they are and are never uploaded to a server.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: SonoraColors.muted),
@@ -243,7 +245,7 @@ class EmptyLibrary extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onImport,
                 icon: const Icon(Icons.add_rounded),
-                label: Text(isVideo ? 'Impor video' : 'Impor musik'),
+                label: Text(isVideo ? 'Import video' : 'Import music'),
               ),
               const SizedBox(height: 16),
               const Row(
@@ -256,7 +258,7 @@ class EmptyLibrary extends StatelessWidget {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Media tetap lokal',
+                    'Media stays local',
                     style: TextStyle(fontSize: 12, color: SonoraColors.muted),
                   ),
                 ],
@@ -290,7 +292,7 @@ void showPendingNotice(BuildContext context) {
 Future<void> runMediaImport(BuildContext context, MediaKind kind) async {
   final state = SonoraScope.of(context);
   if (state.importing) return;
-  final label = kind == MediaKind.audio ? 'musik' : 'video';
+  final label = kind == MediaKind.audio ? 'music' : 'video';
   BuildContext? dialogContext;
   final dialogReady = showDialog<void>(
     context: context,
@@ -306,7 +308,7 @@ Future<void> runMediaImport(BuildContext context, MediaKind kind) async {
           return PopScope(
             canPop: false,
             child: AlertDialog(
-              title: Text('Mengimpor $label'),
+              title: Text('Importing $label'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +318,7 @@ Future<void> runMediaImport(BuildContext context, MediaKind kind) async {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    progress?.fileName ?? 'Membuka pemilih berkas…',
+                    progress?.fileName ?? 'Opening file picker…',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium,
@@ -324,14 +326,14 @@ Future<void> runMediaImport(BuildContext context, MediaKind kind) async {
                   if (total > 0) ...[
                     const SizedBox(height: 4),
                     Text(
-                      '$processed dari $total berkas',
+                      '$processed of $total files',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                   const SizedBox(height: 16),
                   Text(
-                    'Berkas disalin ke penyimpanan aplikasi agar tetap dapat '
-                    'diputar setelah aplikasi ditutup. Berkas asli tidak diubah.',
+                    'Files are copied into app storage so they keep playing '
+                    'after the app closes. Original files are not modified.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -355,7 +357,7 @@ Future<void> runMediaImport(BuildContext context, MediaKind kind) async {
     return;
   }
   if (report == null || report.isEmpty) {
-    showAppMessage(context, 'Tidak ada berkas yang dipilih.');
+    showAppMessage(context, 'No files were selected.');
     return;
   }
   await showImportSummary(context, report);
@@ -369,7 +371,7 @@ Future<void> showImportSummary(
   await showDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Impor selesai'),
+      title: const Text('Import complete'),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -378,19 +380,19 @@ Future<void> showImportSummary(
             _SummaryRow(
               icon: Icons.check_circle_outline_rounded,
               color: SonoraColors.success,
-              text: '${report.importedCount} berkas ditambahkan',
+              text: '${report.importedCount} files added',
             ),
             _SummaryRow(
               icon: Icons.copy_all_outlined,
               color: SonoraColors.muted,
-              text: '${report.duplicateCount} duplikat dilewati',
+              text: '${report.duplicateCount} duplicates skipped',
             ),
             _SummaryRow(
               icon: Icons.error_outline_rounded,
               color: report.rejectedCount == 0
                   ? SonoraColors.muted
                   : SonoraColors.warning,
-              text: '${report.rejectedCount} berkas tidak didukung',
+              text: '${report.rejectedCount} unsupported files',
             ),
             if (report.rejected.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -398,7 +400,7 @@ Future<void> showImportSummary(
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
-                    '• ${outcome.fileName}: ${outcome.reason ?? 'tidak didukung'}',
+                    '• ${outcome.fileName}: ${outcome.reason ?? 'not supported'}',
                     style: Theme.of(dialogContext).textTheme.bodySmall,
                   ),
                 ),
@@ -409,7 +411,7 @@ Future<void> showImportSummary(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Tutup'),
+          child: const Text('Close'),
         ),
       ],
     ),
@@ -461,7 +463,7 @@ Future<void> showMediaOptions(BuildContext context, MediaItem item) async {
             if (item.kind == MediaKind.audio) ...[
               ListTile(
                 leading: const Icon(Icons.play_circle_outline_rounded),
-                title: const Text('Putar sekarang'),
+                title: const Text('Play now'),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   state.playItem(item);
@@ -469,7 +471,7 @@ Future<void> showMediaOptions(BuildContext context, MediaItem item) async {
               ),
               ListTile(
                 leading: const Icon(Icons.queue_music_rounded),
-                title: const Text('Tambahkan ke antrean'),
+                title: const Text('Add to queue'),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   state.enqueue(item.id);
@@ -477,7 +479,7 @@ Future<void> showMediaOptions(BuildContext context, MediaItem item) async {
               ),
               ListTile(
                 leading: const Icon(Icons.playlist_add_rounded),
-                title: const Text('Tambahkan ke playlist'),
+                title: const Text('Add to playlist'),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   showAddToPlaylist(context, item);
@@ -490,11 +492,11 @@ Future<void> showMediaOptions(BuildContext context, MediaItem item) async {
                 color: SonoraColors.danger,
               ),
               title: const Text(
-                'Hapus dari library',
+                'Remove from library',
                 style: TextStyle(color: SonoraColors.danger),
               ),
               subtitle: const Text(
-                'Salinan aplikasi dihapus, berkas asli tetap',
+                'App copy is deleted; original file stays',
               ),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -516,20 +518,21 @@ Future<void> confirmRemoveFromLibrary(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Hapus dari library?'),
+      title: const Text('Remove from library?'),
       content: Text(
-        '“${item.title}” akan dihapus dari library SONORA beserta salinan yang '
-        'dibuat saat impor. Berkas asli di perangkat tidak dihapus.',
+        '“${item.title}” will be removed from your SONORA library along with '
+        'the copy made during import. The original file on your device is not '
+        'deleted.',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('Batal'),
+          child: const Text('Cancel'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: SonoraColors.danger),
           onPressed: () => Navigator.pop(dialogContext, true),
-          child: const Text('Hapus'),
+          child: const Text('Remove'),
         ),
       ],
     ),
@@ -537,7 +540,7 @@ Future<void> confirmRemoveFromLibrary(
   if (confirmed != true) return;
   await state.removeFromLibrary(item.id);
   if (!context.mounted) return;
-  showAppMessage(context, 'Media dihapus dari library.');
+  showAppMessage(context, 'Media removed from your library.');
 }
 
 /// Dialog menambahkan satu media ke playlist yang sudah ada.
@@ -554,7 +557,7 @@ Future<void> showAddToPlaylist(BuildContext context, MediaItem item) async {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
               child: Text(
-                'Tambahkan “${item.title}” ke',
+                'Add “${item.title}” to',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
@@ -562,7 +565,7 @@ Future<void> showAddToPlaylist(BuildContext context, MediaItem item) async {
               const Padding(
                 padding: EdgeInsets.fromLTRB(24, 0, 24, 16),
                 child: Text(
-                  'Belum ada playlist. Buat playlist terlebih dahulu.',
+                  'No playlists yet. Create a playlist first.',
                 ),
               ),
             ...state.playlists.map((playlist) {
@@ -572,8 +575,8 @@ Future<void> showAddToPlaylist(BuildContext context, MediaItem item) async {
                 title: Text(playlist.name),
                 subtitle: Text(
                   exists
-                      ? 'Sudah ada di playlist'
-                      : '${playlist.trackIds.length} lagu',
+                      ? 'Already in playlist'
+                      : formatSongCount(playlist.trackIds.length),
                 ),
                 trailing: exists
                     ? const Icon(
@@ -586,7 +589,7 @@ Future<void> showAddToPlaylist(BuildContext context, MediaItem item) async {
                   if (exists) {
                     showAppMessage(
                       context,
-                      'Lagu sudah ada di playlist tersebut.',
+                      'That song is already in this playlist.',
                     );
                     return;
                   }

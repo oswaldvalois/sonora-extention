@@ -38,9 +38,9 @@ class _LibraryScreenState extends State<LibraryScreen>
       return Column(
         children: [
           ScreenHeader(
-            title: 'Pustaka musik',
+            title: 'Music library',
             action: IconButton(
-              tooltip: 'Impor musik',
+              tooltip: 'Import music',
               onPressed: () => runMediaImport(context, MediaKind.audio),
               icon: const Icon(Icons.add_rounded),
             ),
@@ -58,9 +58,9 @@ class _LibraryScreenState extends State<LibraryScreen>
     songs = [...songs]
       ..sort(
         (a, b) => switch (state.sort) {
-          'Judul' => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
-          'Artis' => a.artist.toLowerCase().compareTo(b.artist.toLowerCase()),
-          'Durasi' => a.duration.compareTo(b.duration),
+          'Title' => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+          'Artist' => a.artist.toLowerCase().compareTo(b.artist.toLowerCase()),
+          'Duration' => a.duration.compareTo(b.duration),
           _ => (b.lastPlayedAt ?? 0).compareTo(a.lastPlayedAt ?? 0),
         },
       );
@@ -68,10 +68,10 @@ class _LibraryScreenState extends State<LibraryScreen>
       headerSliverBuilder: (context, innerBoxIsScrolled) => [
         SliverToBoxAdapter(
           child: ScreenHeader(
-            title: 'Pustaka musik',
-            subtitle: 'Semua yang kamu simpan, dalam satu tempat.',
+            title: 'Music library',
+            subtitle: 'Everything you saved, all in one place.',
             action: IconButton(
-              tooltip: 'Impor musik',
+              tooltip: 'Import music',
               onPressed: () => runMediaImport(context, MediaKind.audio),
               icon: const Icon(Icons.add_rounded),
             ),
@@ -91,16 +91,16 @@ class _LibraryScreenState extends State<LibraryScreen>
                   children: [
                     Expanded(
                       child: Text(
-                        '${songs.length} lagu',
+                        formatSongCount(songs.length),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
                     PopupMenuButton<String>(
-                      tooltip: 'Urutkan lagu',
+                      tooltip: 'Sort songs',
                       initialValue: state.sort,
                       onSelected: state.setSort,
                       itemBuilder: (context) =>
-                          ['Terbaru ditambahkan', 'Judul', 'Artis', 'Durasi']
+                          ['Recently added', 'Title', 'Artist', 'Duration']
                               .map(
                                 (value) => PopupMenuItem(
                                   value: value,
@@ -151,9 +151,9 @@ class _LibraryScreenState extends State<LibraryScreen>
               unselectedLabelColor: SonoraColors.muted,
               labelStyle: Theme.of(context).textTheme.labelLarge,
               tabs: const [
-                Tab(text: 'Lagu'),
-                Tab(text: 'Artis'),
-                Tab(text: 'Album'),
+                Tab(text: 'Songs'),
+                Tab(text: 'Artists'),
+                Tab(text: 'Albums'),
               ],
             ),
           ),
@@ -261,7 +261,7 @@ class _SongList extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'Tidak ada lagu yang cocok dengan “$query”.',
+            'No songs match “$query”.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: SonoraColors.muted),
@@ -303,7 +303,7 @@ class _GroupedCollection extends StatelessWidget {
       for (final song in songs) groupByArtist ? song.artist : song.album,
     }.toList()..sort();
     if (names.isEmpty) {
-      return const Center(child: Text('Belum ada lagu di library.'));
+      return const Center(child: Text('No songs in your library yet.'));
     }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -332,7 +332,7 @@ class _GroupedCollection extends StatelessWidget {
               ),
             ),
             title: Text(name, style: Theme.of(context).textTheme.titleMedium),
-            subtitle: Text('${group.length} lagu'),
+            subtitle: Text(formatSongCount(group.length)),
             children: group
                 .map(
                   (song) => MediaListTile(

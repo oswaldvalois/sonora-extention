@@ -226,9 +226,29 @@ class PlaylistsScreen extends StatelessWidget {
 }
 
 class PlaylistMosaic extends StatelessWidget {
-  const PlaylistMosaic({super.key, required this.songs, this.dimension = 76});
+  const PlaylistMosaic({
+    super.key,
+    required this.songs,
+    this.dimension = 76,
+    this.cornerRadius = 16,
+  });
   final List<MediaItem> songs;
   final double dimension;
+
+  /// Lengkung sudut luar. Petak dalam selalu siku, lalu seluruh mosaic
+  /// dipotong memakai nilai ini agar sudutnya tidak melewati kartu induk.
+  final double cornerRadius;
+
+  Widget _quadrant(int index, double half) => SizedBox(
+    width: half,
+    height: half,
+    child: MediaArtwork.forItem(
+      songs[index % songs.length],
+      dimension: half,
+      radius: 0,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     if (songs.isEmpty) {
@@ -237,7 +257,7 @@ class PlaylistMosaic extends StatelessWidget {
         height: dimension,
         decoration: BoxDecoration(
           color: SonoraColors.raised,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(cornerRadius),
         ),
         child: const Icon(
           Icons.queue_music_rounded,
@@ -245,19 +265,27 @@ class PlaylistMosaic extends StatelessWidget {
         ),
       );
     }
+    final half = dimension / 2;
     return SizedBox(
       width: dimension,
       height: dimension,
-      child: GridView.count(
-        crossAxisCount: 2,
-        physics: const NeverScrollableScrollPhysics(),
-        children: List.generate(
-          4,
-          (index) => MediaArtwork.forItem(
-            songs[index % songs.length],
-            dimension: dimension / 2,
-            radius: index == 0 ? 12 : 4,
-          ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(cornerRadius),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _quadrant(0, half),
+                _quadrant(1, half),
+              ],
+            ),
+            Row(
+              children: [
+                _quadrant(2, half),
+                _quadrant(3, half),
+              ],
+            ),
+          ],
         ),
       ),
     );

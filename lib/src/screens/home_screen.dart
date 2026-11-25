@@ -262,7 +262,7 @@ class _HomePlaylistCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PlaylistMosaic(songs: songs, dimension: width),
+            PlaylistMosaic(songs: songs, dimension: width, cornerRadius: 16),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(

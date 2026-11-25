@@ -228,6 +228,9 @@ adb shell am start -n id.sonora.sonora/.MainActivity
 APK: `build/app/outputs/flutter-apk/app-{arm64-v8a,armeabi-v7a,x86_64}-release.apk`,
 atau satu APK universal lewat `flutter build apk --release`.
 
+Setiap APK hasil build disalin ke `~/Downloads/sonora-<versi>-<abi>.apk` supaya langsung
+bisa dipindahkan ke HP; jangan menaruhnya di folder lain.
+
 Konfigurasi Android: `minSdk 24`, `targetSdk 36`, `applicationId id.sonora.sonora`.
 Manifest memuat `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`,
 `POST_NOTIFICATIONS` untuk pemutaran background, dan `INTERNET` untuk membaca daftar judul

@@ -15,16 +15,16 @@
 </p>
 
 <p align="center">
-  <a href="#status-100--mvp-lengkap"><img alt="Status" src="https://img.shields.io/badge/status-1.0.0-00B4D8?style=flat-square"></a>
+  <a href="#status-110--mvp-lengkap"><img alt="Status" src="https://img.shields.io/badge/status-1.1.0-00B4D8?style=flat-square"></a>
   <a href="#teknologi"><img alt="Android" src="https://img.shields.io/badge/Android-minSdk%2024-3DDC84?style=flat-square&logo=android&logoColor=white"></a>
-  <a href="#pengujian"><img alt="Tes" src="https://img.shields.io/badge/tes-46%20lulus-2ea44f?style=flat-square"></a>
+  <a href="#pengujian"><img alt="Tes" src="https://img.shields.io/badge/tes-71%20lulus-2ea44f?style=flat-square"></a>
   <a href="LICENSE"><img alt="Lisensi" src="https://img.shields.io/badge/lisensi-MIT-F5C518?style=flat-square"></a>
 </p>
 
 # SONORA
 
 <p align="center">
-  <a href="#status-100--mvp-lengkap">Fitur</a> ·
+  <a href="#status-110--mvp-lengkap">Fitur</a> ·
   <a href="#tangkapan-layar">Tangkapan layar</a> ·
   <a href="#teknologi">Teknologi</a> ·
   <a href="#arsitektur">Arsitektur</a> ·
@@ -36,8 +36,8 @@ SONORA adalah pemutar musik dan video **lokal** untuk Android dengan tema **Prem
 
 ## Tangkapan layar
 
-Ketujuh layar diambil dari emulator Android 16 (1080 × 2400) pada 23 November 2026, memakai
-aplikasi versi 1.0.0 dengan empat lagu dan tiga video hasil impor.
+Layar 1–7 diambil dari emulator Android 16 (1080 × 2400) pada 23 November 2026, layar 8–11
+pada 25 November 2026, memakai aplikasi versi 1.0.0 dengan media hasil impor.
 
 | | | |
 |:---:|:---:|:---:|
@@ -45,10 +45,12 @@ aplikasi versi 1.0.0 dengan empat lagu dan tiga video hasil impor.
 | **Beranda** — sapaan, pencarian, dan rak terbaru | **Pustaka musik** — tab lagu, artis, album | **Now Playing** — kontrol lengkap dan volume |
 | <img src="docs/assets/screenshots/04-antrean.png" width="240" alt="Antrean"> | <img src="docs/assets/screenshots/05-playlist.png" width="240" alt="Playlist"> | <img src="docs/assets/screenshots/06-video.png" width="240" alt="Ruang video"> |
 | **Antrean** — trek aktif dan urutan berikutnya | **Playlist** — koleksi tersimpan per suasana | **Ruang video** — pustaka video lokal |
-| <img src="docs/assets/screenshots/07-pengaturan.png" width="240" alt="Pengaturan"> | | |
-| **Pengaturan** — tema, aksen, Reduce Motion, isi library | | |
+| <img src="docs/assets/screenshots/07-pengaturan.png" width="240" alt="Pengaturan"> | <img src="docs/assets/screenshots/08-impor-tautan.png" width="240" alt="Impor dari tautan"> | <img src="docs/assets/screenshots/09-hasil-spotify.png" width="240" alt="Hasil baca tautan Spotify"> |
+| **Pengaturan** — tema, aksen, Reduce Motion, isi library | **Impor dari tautan** — tempel tautan Spotify/YouTube | **Hasil Spotify** — 50 lagu dibaca, 1 cocok |
+| <img src="docs/assets/screenshots/10-hasil-youtube.png" width="240" alt="Hasil baca tautan YouTube"> | <img src="docs/assets/screenshots/11-playlist-tautan.png" width="240" alt="Playlist hasil impor tautan"> | |
+| **Hasil YouTube** — judul video dicocokkan ke lagu lokal | **Playlist hasil tautan** — berisi lagu yang cocok | |
 
-## Status: 1.0.0 — MVP lengkap
+## Status: 1.1.0 — MVP lengkap
 
 Seluruh butir MVP pada PRD (`~/Unduhan/prd.md`) sudah diimplementasikan: impor media dari perangkat, pemutaran MP3 dan MP4, antrean dan playlist yang tersimpan, notifikasi media, serta pemulihan posisi terakhir.
 
@@ -69,6 +71,10 @@ Yang tersedia:
   otomatis ketika video diputar agar hanya ada satu sumber audio.
 - **Library** dengan pencarian, pengurutan, dan pengelompokan per artis/album.
 - **Playlist** dengan buat, ubah nama, hapus, tambah/hapus lagu, dan ubah urutan (drag).
+- **Impor playlist dari tautan**: tempel tautan playlist/album/lagu Spotify atau playlist/video
+  YouTube, SONORA membaca daftar judul beserta artisnya, mencocokkannya dengan lagu yang sudah
+  ada di library, lalu membuat playlist dari lagu yang dicentang. Audio **tidak** diunduh dan
+  tidak diputar dari internet; pemutaran tetap memakai berkas lokal.
 - **Antrean** persisten dengan tambah, hapus, ubah urutan, dan kosongkan.
 - **Persistensi**: media, playlist, antrean, riwayat putar, favorit, dan preferensi
   (aksen, Reduce Motion, repeat, shuffle, volume, posisi terakhir) bertahan setelah
@@ -84,8 +90,13 @@ Batas yang masih berlaku (jujur, bukan bug):
   prosedural. Posisi video tidak dilanjutkan setelah keluar dari pemutar.
 - Tidak ada Picture-in-Picture, equalizer, atau lirik. Tidak ada streaming, akun, atau
   sinkronisasi cloud (di luar cakupan MVP menurut PRD bagian 4).
-- Build yang dihasilkan masih **debug** (ditandatangani kunci debug), bukan paket rilis
-  siap distribusi.
+- Impor tautan hanya membaca **judul dan artis**. Lagu dari tautan yang belum ada di library
+  tidak bisa diputar; impor berkasnya lebih dulu. Playlist Spotify dibaca maksimal 100 trek
+  (batas halaman embed) dan daftar YouTube dipotong pada 500 lagu.
+- Pembacaan tautan memakai halaman publik Spotify/YouTube, bukan API resmi. Bila struktur
+  halaman berubah, impor tautan menampilkan pesan kesalahan, bukan hasil keliru.
+- APK yang dihasilkan sudah **release** (R8 + tree-shaking ikon), tetapi masih ditandatangani
+  kunci debug dan belum disiapkan untuk distribusi Play Store (butuh keystore rilis + AAB).
 
 ## Keputusan penting
 
@@ -135,6 +146,9 @@ lib/
     │   ├── repositories.dart      # media, playlist, antrean, playback state, settings
     │   ├── backend.dart           # pembuka database + pemilik repository
     │   └── models.dart            # MediaDraft, ImportReport, PlaylistSummary
+    ├── import/
+    │   ├── link_playlist.dart     # pembaca tautan Spotify/YouTube
+    │   └── link_match.dart        # pencocokan judul/artis ke library
     ├── media/
     │   ├── media_item.dart        # model media untuk UI
     │   ├── media_library.dart     # picker, penyimpanan aplikasi, alur impor/hapus
@@ -143,7 +157,8 @@ lib/
     │   ├── audio_engine.dart      # kontrak mesin audio + implementasi tiruan
     │   ├── audio_handler.dart     # audio_service handler + adapter just_audio
     │   └── notification_permission.dart
-    ├── screens/                   # home, library, playlists, videos, player, settings
+    ├── screens/                   # home, library, playlists, videos, player, settings,
+    │                              # link_import
     └── widgets/
         ├── shared.dart            # komponen bersama + alur impor
         └── dynamic_island_nav.dart
@@ -184,8 +199,9 @@ pada 23 November 2026.
 | IDE | Android Studio | 2026.2 (AI-262) | menjalankan emulator dan profiler |
 | Tipografi | Manrope | dibundel | lisensi SIL OFL, `assets/fonts/OFL.txt` |
 
-Tidak ada dependensi jaringan: seluruh paket dipakai di perangkat, tanpa SDK iklan, analitik,
-atau layanan awan.
+Tidak ada SDK iklan, analitik, atau layanan awan. Satu-satunya akses jaringan adalah impor
+playlist dari tautan (`dart:io` `HttpClient`, tanpa paket tambahan) yang mengambil halaman
+publik Spotify/YouTube untuk dibaca judul lagunya. Tidak ada media yang diunggah atau diunduh.
 
 ## Menjalankan pemeriksaan
 
@@ -204,21 +220,23 @@ flutter test
 ## Build dan pemasangan
 
 ```bash
-flutter build apk --debug
-adb install -r build/app/outputs/flutter-apk/app-debug.apk
+flutter build apk --release --split-per-abi
+adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 adb shell am start -n id.sonora.sonora/.MainActivity
 ```
 
-APK: `build/app/outputs/flutter-apk/app-debug.apk`
+APK: `build/app/outputs/flutter-apk/app-{arm64-v8a,armeabi-v7a,x86_64}-release.apk`,
+atau satu APK universal lewat `flutter build apk --release`.
 
 Konfigurasi Android: `minSdk 24`, `targetSdk 36`, `applicationId id.sonora.sonora`.
 Manifest memuat `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`,
-dan `POST_NOTIFICATIONS` untuk pemutaran background, serta service
+`POST_NOTIFICATIONS` untuk pemutaran background, dan `INTERNET` untuk membaca daftar judul
+dari tautan Spotify/YouTube, serta service
 `com.ryanheise.audioservice.AudioService` dan receiver tombol media.
 
 ## Pengujian
 
-`flutter test` menjalankan 58 pengujian:
+`flutter test` menjalankan 71 pengujian:
 
 - `test/data_repository_test.dart` — constraint, duplikat, transaksi, dan urutan posisi.
 - `test/app_state_test.dart` — antrean/repeat/shuffle, riwayat, impor, hapus media,
@@ -230,6 +248,11 @@ dan `POST_NOTIFICATIONS` untuk pemutaran background, serta service
   terpotong ditolak, sisa berkas dibersihkan), satu berkas gagal tidak membatalkan berkas
   lain, dan pemeriksaan ketersediaan salinan saat startup.
 - `test/preferences_test.dart` — pemulihan preferensi dan fallback.
+- `test/link_playlist_test.dart` — pembacaan tautan Spotify (playlist, album, lagu tunggal,
+  batas 100 trek), YouTube (playlist berlanjut lewat continuation, video tunggal), penolakan
+  domain lain, serta pencocokan judul/artis ke library.
+- `test/link_import_screen_test.dart` — layar impor tautan: lagu cocok tercentang, lagu yang
+  tidak ada di library dilaporkan, lalu playlist tersimpan.
 - `test/screens_test.dart` — lima layar, Now Playing, antrean, playlist, dynamic island,
   pencarian, serta anti-overflow pada lebar 360 dan skala teks 1.3.
 - `test/video_player_test.dart` — posisi mulai pemutaran video: melanjutkan dari posisi
@@ -257,12 +280,13 @@ alternatifnya ada di [`docs/rust-feasibility.md`](docs/rust-feasibility.md) dan
 
 ## Log perubahan
 
-Riwayat proyek, terbaru di atas. Daftar ini disusun dari `git log` pada 23 November 2026 dan
+Riwayat proyek, terbaru di atas. Daftar ini disusun dari `git log` pada 25 November 2026 dan
 diperbarui saat ada perubahan baru, pada commit yang sama dengan perubahannya.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
-| 23 Nov 2026 | *(commit ini)* | Duplikat dikenali dari isi berkas (SHA-256), bukan nama |
+| 25 Nov 2026 | *(commit ini)* | Impor playlist dari tautan Spotify/YouTube dengan pencocokan ke library |
+| 23 Nov 2026 | `3f40f24` | Duplikat dikenali dari isi berkas (SHA-256), bukan nama |
 | 23 Nov 2026 | `e3ed9bd` | Perbaikan: salinan impor diverifikasi, ketersediaan media diperiksa saat aplikasi dibuka |
 | 23 Nov 2026 | `983890a` | Tangkapan layar tujuh layar dan tabel teknologi di README |
 | 23 Nov 2026 | `a15c4b8` | Studi kelayakan Rust dan ADR yang menetapkan Flutter sebagai bahasa implementasi |

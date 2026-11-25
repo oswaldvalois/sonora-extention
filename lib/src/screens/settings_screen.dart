@@ -6,6 +6,7 @@ import '../media/media_item.dart';
 import '../theme.dart';
 import '../widgets/shared.dart';
 import 'library_screen.dart';
+import 'link_import_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -127,6 +128,16 @@ class SettingsScreen extends StatelessWidget {
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ),
+            _SettingRow(
+              icon: Icons.link_rounded,
+              title: 'Impor dari tautan',
+              subtitle: 'Playlist Spotify atau YouTube',
+              trailing: IconButton(
+                tooltip: 'Impor playlist dari tautan',
+                onPressed: () => openLinkImport(context),
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ),
             if (unavailable > 0)
               _SettingRow(
                 icon: Icons.cleaning_services_outlined,
@@ -165,7 +176,7 @@ class SettingsScreen extends StatelessWidget {
             _SettingRow(
               icon: Icons.info_outline_rounded,
               title: 'Tentang SONORA',
-              subtitle: 'Versi 1.0.0',
+              subtitle: 'Versi 1.1.0',
               trailing: IconButton(
                 tooltip: 'Tentang aplikasi',
                 onPressed: () => _showAbout(context),

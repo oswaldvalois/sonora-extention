@@ -727,6 +727,33 @@ class SonoraState extends ChangeNotifier {
     }
   }
 
+  /// Membuat playlist dari lagu-lagu library hasil pencocokan tautan.
+  ///
+  /// Mengembalikan pesan kesalahan, atau `null` bila playlist tersimpan.
+  Future<String?> createPlaylistFromIds(
+    String name,
+    List<String> mediaIds,
+  ) async {
+    final normalized = name.trim();
+    if (normalized.isEmpty) return 'Nama playlist tidak boleh kosong.';
+    if (mediaIds.isEmpty) return 'Pilih minimal satu lagu yang cocok.';
+    if (_playlists.any(
+      (playlist) => playlist.name.toLowerCase() == normalized.toLowerCase(),
+    )) {
+      return 'Nama playlist sudah digunakan.';
+    }
+    try {
+      await backend.playlists.createWithTracks(normalized, mediaIds);
+      await _reloadPlaylists();
+      return null;
+    } on SonoraDataException catch (error) {
+      return error.message;
+    } catch (error) {
+      debugPrint('SONORA: playlist dari tautan gagal dibuat ($error)');
+      return 'Playlist tidak dapat dibuat. Coba lagi.';
+    }
+  }
+
   Future<String?> renamePlaylist(String id, String name) async {
     final normalized = name.trim();
     if (normalized.isEmpty) return 'Nama playlist tidak boleh kosong.';

@@ -63,6 +63,7 @@ Semua komponen memakai token berikut. Proporsi sasaran 60% latar gelap, 30% perm
 - Library: tab Songs/Artists/Albums, pencarian, sort/filter, daftar/grid sesuai tab. Videos memakai grid dua kolom pada lebar 360+.
 - Playlist mendukung create/rename/delete serta detail dengan Play All, Shuffle, tambah lagu, dan reorder drag-and-drop. Semua perubahan tersimpan di database lokal.
 - Empty state menawarkan impor berkas; impor membuka pemilih berkas sistem, menampilkan progres, lalu ringkasan berhasil/duplikat/ditolak.
+- **Impor dari tautan** (Playlist → ikon tautan, atau Pengaturan → Impor dari tautan): kolom tempel tautan, tombol Muat daftar lagu, lalu kartu ringkasan (sumber, jumlah lagu, jumlah cocok) dan daftar centang per lagu. Baris yang cocok menampilkan "Cocok: judul — artis" berwarna sukses; yang belum ada menampilkan "Belum ada di library" dengan ikon nonaktif. Nama playlist terisi otomatis dari judul tautan dan dapat diubah sebelum disimpan.
 
 ## 5. Components
 
@@ -98,9 +99,11 @@ Semua komponen memakai token berikut. Proporsi sasaran 60% latar gelap, 30% perm
 - Status selected/playing menggabungkan ikon dan teks/tooltip, bukan warna saja. Teks utama/surface memenuhi target 4.5:1; hasil pengukuran final perlu diverifikasi pada implementasi.
 - Search tetap dapat digunakan dengan keyboard; urutan fokus mengikuti urutan visual; aksi destruktif perlu konfirmasi.
 - Konten dapat discroll pada text scaling; QA minimum pada 1.0 dan 1.3.
+- Impor tautan hanya membaca judul/artis; tidak ada pemutaran streaming. Baris yang tidak cocok
+  tetap terlihat dengan status jelas agar pengguna tahu apa yang perlu diimpor sebagai berkas.
 - Hutang yang diterima secara eksplisit: thumbnail video dari frame asli belum dibuat (memakai
   artwork prosedural), posisi video tidak dilanjutkan setelah keluar pemutar, dan tidak ada
   Picture-in-Picture. Paket rilis bertanda tangan serta distribusi Play Store belum disiapkan.
 - Pengujian TalkBack pada perangkat fisik, performa animasi pada perangkat lambat, dan
-  distribusi release bukan bukti yang tersedia dari tahap ini. Bukti yang ada: 42 pengujian
-  otomatis, `flutter analyze` bersih, dan build APK debug.
+  distribusi release bukan bukti yang tersedia dari tahap ini. Bukti yang ada: 71 pengujian
+  otomatis, `flutter analyze` bersih, dan build APK release.

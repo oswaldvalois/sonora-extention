@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
@@ -305,6 +304,59 @@ class PlaylistRepository {
     );
     await _db.into(_db.playlists).insert(row);
     return (await byId(row.id.value))!;
+  }
+
+  /// Membuat playlist sekaligus mengisi lagu dalam satu transaksi.
+  ///
+  /// Dipakai impor tautan agar playlist tidak pernah tersimpan setengah jadi
+  /// ketika salah satu lagu hilang dari library di tengah proses.
+  Future<PlaylistRow> createWithTracks(
+    String name,
+    List<String> mediaIds,
+  ) async {
+    final normalized = _validatedName(name);
+    final unique = <String>[];
+    for (final mediaId in mediaIds) {
+      if (!unique.contains(mediaId)) unique.add(mediaId);
+    }
+    if (unique.isEmpty) {
+      throw SonoraDataException('Tidak ada lagu untuk playlist.');
+    }
+    return _db.transaction(() async {
+      final rows = await (_db.select(
+        _db.mediaItems,
+      )..where((t) => t.id.isIn(unique))).get();
+      final found = {for (final row in rows) row.id};
+      if (found.length != unique.length) {
+        throw SonoraDataException('Sebagian lagu tidak ditemukan di library.');
+      }
+      final id = _newId();
+      final now = _clock().millisecondsSinceEpoch;
+      await _db
+          .into(_db.playlists)
+          .insert(
+            PlaylistsCompanion.insert(
+              id: id,
+              name: normalized,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      for (var index = 0; index < unique.length; index++) {
+        await _db
+            .into(_db.playlistItems)
+            .insert(
+              PlaylistItemsCompanion.insert(
+                id: _newId(),
+                playlistId: id,
+                mediaId: unique[index],
+                position: index,
+                addedAt: now,
+              ),
+            );
+      }
+      return (await byId(id))!;
+    });
   }
 
   Future<void> rename(String id, String name) async {

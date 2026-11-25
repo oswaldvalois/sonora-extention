@@ -387,4 +387,27 @@ void main() {
       );
     },
   );
+
+  group('playlist dari tautan', () {
+    test('menyimpan urutan lagu dan melewati duplikat', () async {
+      final ids = await seedSongs(2);
+      final playlist = await playlists.createWithTracks('Impor', [
+        ids[1],
+        ids[0],
+        ids[1],
+      ]);
+      expect(playlist.name, 'Impor');
+      final tracks = await playlists.tracks(playlist.id);
+      expect(tracks.map((row) => row.id), [ids[1], ids[0]]);
+    });
+
+    test('membatalkan seluruh playlist bila ada lagu yang hilang', () async {
+      final ids = await seedSongs(1);
+      await expectLater(
+        playlists.createWithTracks('Gagal', [ids[0], 'tidak-ada']),
+        throwsA(isA<SonoraDataException>()),
+      );
+      expect(await playlists.summaries(), isEmpty);
+    });
+  });
 }

@@ -6,6 +6,7 @@ import '../media/media_item.dart';
 import '../theme.dart';
 import '../widgets/shared.dart';
 import 'library_screen.dart';
+import 'link_import_screen.dart';
 
 class PlaylistsScreen extends StatelessWidget {
   const PlaylistsScreen({super.key, required this.onOpenPlayer});
@@ -17,9 +18,14 @@ class PlaylistsScreen extends StatelessWidget {
     if (state.songs.isEmpty) {
       return Column(
         children: [
-          const ScreenHeader(
+          ScreenHeader(
             title: 'Playlist',
             subtitle: 'Suasana yang berbeda, satu koleksi.',
+            action: IconButton(
+              tooltip: 'Impor playlist dari tautan',
+              onPressed: () => openLinkImport(context),
+              icon: const Icon(Icons.link_rounded),
+            ),
           ),
           Expanded(
             child: EmptyLibrary(
@@ -36,10 +42,20 @@ class PlaylistsScreen extends StatelessWidget {
         ScreenHeader(
           title: 'Playlist',
           subtitle: 'Suasana yang berbeda, satu koleksi.',
-          action: IconButton(
-            tooltip: 'Buat playlist baru',
-            onPressed: () => showPlaylistNameDialog(context),
-            icon: const Icon(Icons.add_rounded),
+          action: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Impor playlist dari tautan',
+                onPressed: () => openLinkImport(context),
+                icon: const Icon(Icons.link_rounded),
+              ),
+              IconButton(
+                tooltip: 'Buat playlist baru',
+                onPressed: () => showPlaylistNameDialog(context),
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
           ),
         ),
         if (state.playlists.isEmpty)

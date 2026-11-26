@@ -132,6 +132,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Create new playlist').first);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Start with an empty playlist'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Playlist name cannot be empty.'), findsOneWidget);
@@ -272,6 +274,47 @@ void main() {
     expect(find.text('Search results'), findsOneWidget);
     expect(find.text('Blue Hours'), findsOneWidget);
     expect(find.text('Midnight in Jakarta'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('membuat playlist dari pencarian universal di Home', (
+    tester,
+  ) async {
+    final harness = await createHarness(
+      seeds: [
+        audioDraft('a.mp3', title: 'Alpha', artist: 'Nara'),
+        audioDraft('b.mp3', title: 'Beta', artist: 'Nara'),
+      ],
+    );
+    await pumpApp(tester, harness);
+
+    await tester.tap(find.text('Create playlist').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Search your music'), findsOneWidget);
+    expect(find.text('Import from Spotify or YouTube'), findsOneWidget);
+    expect(find.text('Start with an empty playlist'), findsOneWidget);
+
+    await tester.tap(find.text('Search your music'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'alpha');
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Beta'), findsNothing);
+
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Road Trip');
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Create playlist ('));
+    await tester.pumpAndSettle();
+
+    expect(harness.state.playlists.single.name, 'Road Trip');
+    expect(
+      harness.state.songsInPlaylist(harness.state.playlists.single.id).single.title,
+      'Alpha',
+    );
+    expect(find.text('Road Trip'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

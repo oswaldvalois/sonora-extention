@@ -180,7 +180,7 @@ class SettingsScreen extends StatelessWidget {
             _SettingRow(
               icon: Icons.info_outline_rounded,
               title: 'About SONORA',
-              subtitle: 'Version 1.2.0',
+              subtitle: 'Version 1.3.0',
               trailing: IconButton(
                 tooltip: 'About the app',
                 onPressed: () => _showAbout(context),
@@ -218,10 +218,12 @@ class SettingsScreen extends StatelessWidget {
                       'from your library does not delete the original file on '
                       'your device.'
                 : 'A local, offline-first music and video player.\n\n'
-                      'Version 1.2.0 includes media import from your device, '
-                      'MP3 and MP4 playback, a saved queue and playlists, media '
-                      'notifications, last-position restore, and playlist '
-                      'import from Spotify or YouTube links.\n\n'
+                      'Version 1.3.0 adds a playlist builder with universal '
+                      'library search, a redesigned home with aurora motion, '
+                      'and keeps media import, MP3/MP4 playback, a saved queue '
+                      'and playlists, media notifications, last-position '
+                      'restore, and playlist import from Spotify or YouTube '
+                      'links.\n\n'
                       'Artwork is read from embedded covers when available; '
                       'otherwise the app draws its own. The Manrope font is '
                       'used under the SIL Open Font License.',

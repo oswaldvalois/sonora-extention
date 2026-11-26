@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets/shared.dart';
 import 'library_screen.dart';
 import 'link_import_screen.dart';
+import 'playlist_flow.dart';
 
 class PlaylistsScreen extends StatelessWidget {
   const PlaylistsScreen({super.key, required this.onOpenPlayer});
@@ -31,7 +32,7 @@ class PlaylistsScreen extends StatelessWidget {
               ),
               IconButton(
                 tooltip: 'Create new playlist',
-                onPressed: () => showPlaylistNameDialog(context),
+                onPressed: () => showCreatePlaylistSheet(context),
                 icon: const Icon(Icons.add_rounded),
               ),
             ],
@@ -64,7 +65,7 @@ class PlaylistsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
-                      onPressed: () => showPlaylistNameDialog(context),
+                      onPressed: () => showCreatePlaylistSheet(context),
                       icon: const Icon(Icons.add_rounded),
                       label: const Text('Create new playlist'),
                     ),
@@ -141,7 +142,7 @@ class PlaylistsScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: OutlinedButton.icon(
-              onPressed: () => showPlaylistNameDialog(context),
+              onPressed: () => showCreatePlaylistSheet(context),
               icon: const Icon(Icons.add_rounded),
               label: const Text('Create new playlist'),
             ),
@@ -292,119 +293,6 @@ class PlaylistMosaic extends StatelessWidget {
   }
 }
 
-Future<void> showPlaylistNameDialog(
-  BuildContext context, {
-  Playlist? playlist,
-}) async {
-  final state = SonoraScope.of(context);
-  await showDialog<void>(
-    context: context,
-    builder: (dialogContext) => _PlaylistNameDialog(
-      initialName: playlist?.name ?? '',
-      isEditing: playlist != null,
-      onSave: (name) => playlist == null
-          ? state.createPlaylist(name)
-          : state.renamePlaylist(playlist.id, name),
-    ),
-  );
-}
-
-class _PlaylistNameDialog extends StatefulWidget {
-  const _PlaylistNameDialog({
-    required this.initialName,
-    required this.isEditing,
-    required this.onSave,
-  });
-
-  final String initialName;
-  final bool isEditing;
-  final Future<String?> Function(String name) onSave;
-
-  @override
-  State<_PlaylistNameDialog> createState() => _PlaylistNameDialogState();
-}
-
-class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
-  late final TextEditingController controller;
-  String? error;
-  bool saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = TextEditingController(text: widget.initialName);
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> save() async {
-    if (saving) return;
-    setState(() {
-      saving = true;
-      error = null;
-    });
-    final result = await widget.onSave(controller.text);
-    if (!mounted) return;
-    if (result != null) {
-      setState(() {
-        error = result;
-        saving = false;
-      });
-      return;
-    }
-    Navigator.pop(context);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.isEditing ? 'Rename playlist' : 'New playlist'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            controller: controller,
-            autofocus: true,
-            maxLength: 80,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: 'Playlist name',
-              hintText: 'For example, Road trip',
-              errorText: error,
-            ),
-            onSubmitted: (_) => save(),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Playlists are saved on this device.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: saving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: saving ? null : save,
-          child: saving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Text('Save'),
-        ),
-      ],
-    );
-  }
-}
 
 class PlaylistDetailScreen extends StatelessWidget {
   const PlaylistDetailScreen({

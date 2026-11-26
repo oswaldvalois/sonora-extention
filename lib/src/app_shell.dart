@@ -9,6 +9,7 @@ import 'screens/player_screen.dart';
 import 'screens/playlists_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/videos_screen.dart';
+import 'widgets/aurora.dart';
 import 'widgets/dynamic_island_nav.dart';
 import 'widgets/shared.dart';
 
@@ -133,25 +134,31 @@ class _AppShellState extends State<AppShell> {
     ];
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: AnimatedSwitcher(
-          duration: animationDuration,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween(
-                begin: const Offset(0, .015),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          AuroraBackdrop(animate: !state.reduceMotion),
+          SafeArea(
+            bottom: false,
+            child: AnimatedSwitcher(
+              duration: animationDuration,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0, .015),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: KeyedSubtree(
+                key: ValueKey(state.tab),
+                child: screens[state.tab],
+              ),
             ),
           ),
-          child: KeyedSubtree(
-            key: ValueKey(state.tab),
-            child: screens[state.tab],
-          ),
-        ),
+        ],
       ),
       bottomNavigationBar: keyboardVisible
           ? null

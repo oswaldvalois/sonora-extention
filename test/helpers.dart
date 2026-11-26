@@ -14,6 +14,7 @@ import 'package:sonora/src/media/media_item.dart';
 import 'package:sonora/src/media/media_library.dart';
 import 'package:sonora/src/playback/audio_engine.dart';
 import 'package:sonora/src/theme.dart';
+import 'package:sonora/src/widgets/aurora.dart';
 
 MediaDraft audioDraft(
   String fileName, {
@@ -108,6 +109,7 @@ Future<Harness> createHarness({
   bool withLibrary = true,
   bool autoAdvance = false,
 }) async {
+  AuroraBackdrop.animationsEnabled = false;
   final root = Directory.systemTemp.createTempSync('sonora_test_');
   final backend = SonoraBackend(SonoraDatabase(NativeDatabase.memory()));
   if (seeds.isNotEmpty) {

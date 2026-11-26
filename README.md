@@ -50,7 +50,7 @@ pada 25 November 2026, memakai aplikasi versi 1.0.0 dengan media hasil impor.
 | <img src="docs/assets/screenshots/10-hasil-youtube.png" width="240" alt="Hasil baca tautan YouTube"> | <img src="docs/assets/screenshots/11-playlist-tautan.png" width="240" alt="Playlist hasil impor tautan"> | |
 | **Hasil YouTube** — judul video dicocokkan ke lagu lokal | **Playlist hasil tautan** — berisi lagu yang cocok | |
 
-## Status: 1.2.0 — Home berbasis playlist
+## Status: 1.3.0 — playlist builder dan Home aurora
 
 Seluruh butir MVP pada PRD (`~/Unduhan/prd.md`) sudah diimplementasikan: impor media dari perangkat, pemutaran MP3 dan MP4, antrean dan playlist yang tersimpan, notifikasi media, serta pemulihan posisi terakhir.
 
@@ -71,6 +71,12 @@ Yang tersedia:
   otomatis ketika video diputar agar hanya ada satu sumber audio.
 - **Library** dengan pencarian, pengurutan, dan pengelompokan per artis/album.
 - **Playlist** dengan buat, ubah nama, hapus, tambah/hapus lagu, dan ubah urutan (drag).
+- **Pembuatan playlist dari Home**: satu lembar berisi tiga pilihan — mulai kosong, cari lagu
+  secara universal di seluruh library (judul/artis/album) dengan pilihan banyak lagu, atau
+  tempel tautan Spotify/YouTube.
+- **Tampilan ekspresif**: latar aurora bergerak pelan (ikut Reduce Motion), judul bergradasi,
+  kartu playlist dengan scrim dan tombol putar, chip pengurutan Recent/A–Z/Most songs, serta
+  rak Recently played di Home.
 - **Impor playlist dari tautan**: tempel tautan playlist/album/lagu Spotify atau playlist/video
   YouTube, SONORA membaca daftar judul beserta artisnya, mencocokkannya dengan lagu yang sudah
   ada di library, lalu membuat playlist dari lagu yang dicentang. Audio **tidak** diunduh dan
@@ -82,7 +88,7 @@ Yang tersedia:
 - **Navigasi dynamic island**: kapsul mengambang dengan item aktif yang mengembang,
   mini player menempel di atasnya, dan label otomatis ringkas pada layar sempit atau
   skala teks besar.
-- Empty state, status impor, dan pesan kesalahan yang spesifik berbahasa Indonesia.
+- Empty state, status impor, dan pesan kesalahan yang spesifik, seluruhnya berbahasa Inggris.
 
 Batas yang masih berlaku (jujur, bukan bug):
 
@@ -288,7 +294,8 @@ diperbarui saat ada perubahan baru, pada commit yang sama dengan perubahannya.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
-| 25 Nov 2026 | *(commit ini)* | Home berbasis playlist dengan empty state “Add Your Own Now!”, seluruh antarmuka berbahasa Inggris, versi 1.2.0 |
+| 26 Nov 2026 | *(commit ini)* | Playlist builder (cari universal / tautan / kosong), Home aurora ekspresif, versi 1.3.0 |
+| 25 Nov 2026 | `fa5d9f6` | Home berbasis playlist dengan empty state “Add Your Own Now!”, seluruh antarmuka berbahasa Inggris, versi 1.2.0 |
 | 25 Nov 2026 | `cc37b5e` | Impor playlist dari tautan Spotify/YouTube dengan pencocokan ke library |
 | 23 Nov 2026 | `3f40f24` | Duplikat dikenali dari isi berkas (SHA-256), bukan nama |
 | 23 Nov 2026 | `e3ed9bd` | Perbaikan: salinan impor diverifikasi, ketersediaan media diperiksa saat aplikasi dibuka |

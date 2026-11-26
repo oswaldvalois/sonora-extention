@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../artwork.dart';
+import '../media/media_item.dart';
 import '../theme.dart';
+import '../widgets/aurora.dart';
 import '../widgets/shared.dart';
+import 'link_import_screen.dart';
+import 'playlist_flow.dart';
 import 'playlists_screen.dart';
+
+enum _PlaylistSort { recent, name, tracks }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.onOpenPlayer});
@@ -17,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final search = TextEditingController();
   String query = '';
   bool searching = false;
+  _PlaylistSort sort = _PlaylistSort.recent;
 
   @override
   void dispose() {
@@ -24,11 +31,37 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = SonoraScope.of(context);
     final results = state.search(query);
-    final playlists = state.playlists;
+    final songsByPlaylist = {
+      for (final playlist in state.playlists)
+        playlist.id: state.songsInPlaylist(playlist.id),
+    };
+    final playlists = [...state.playlists];
+    switch (sort) {
+      case _PlaylistSort.recent:
+        break;
+      case _PlaylistSort.name:
+        playlists.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
+      case _PlaylistSort.tracks:
+        playlists.sort(
+          (a, b) => (songsByPlaylist[b.id]?.length ?? 0).compareTo(
+            songsByPlaylist[a.id]?.length ?? 0,
+          ),
+        );
+    }
+    final recent = state.recentlyPlayed.take(6).toList();
     final screenWidth = MediaQuery.sizeOf(context).width;
     const horizontalPadding = 20.0;
     const gap = 12.0;
@@ -37,16 +70,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final textTheme = Theme.of(context).textTheme;
     double lineHeight(TextStyle? style) =>
         textScaler.scale(style?.fontSize ?? 14) * (style?.height ?? 1.2);
-    // Tinggi dihitung dari skala teks agar kartu tidak terpotong pada
-    // pembesaran font 1.3x (DESIGN bagian 4 dan 8).
-    final cardHeight =
-        cardWidth +
-        10 +
+    final shelfWidth = 132.0;
+    final shelfHeight =
+        shelfWidth +
+        12 +
         lineHeight(textTheme.titleMedium) +
         4 +
-        lineHeight(textTheme.bodySmall) +
-        12 +
-        2;
+        lineHeight(textTheme.bodySmall);
 
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -54,32 +84,62 @@ class _HomeScreenState extends State<HomeScreen> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             horizontalPadding,
-            20,
+            12,
             horizontalPadding,
-            28,
+            32,
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               Row(
                 children: [
                   const Expanded(child: BrandMark()),
-                  IconButton(
+                  GlassIconButton(
+                    icon: Icons.tune_rounded,
                     tooltip: 'Open settings',
                     onPressed: () => state.setTab(4),
-                    icon: const Icon(Icons.tune_rounded),
                   ),
                 ],
               ),
-              const SizedBox(height: 32),
-              Text('Your playlists', style: textTheme.displaySmall),
-              const SizedBox(height: 12),
+              const SizedBox(height: 30),
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: SonoraColors.accent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _greeting.toUpperCase(),
+                    style: textTheme.bodySmall?.copyWith(
+                      letterSpacing: 2.4,
+                      fontWeight: FontWeight.w800,
+                      color: SonoraColors.accent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              GradientText(
+                'Your playlists',
+                style: textTheme.displaySmall!.copyWith(
+                  fontSize: 42,
+                  height: 1.08,
+                  letterSpacing: -1.8,
+                ),
+              ),
+              const SizedBox(height: 10),
               Text(
-                'Everything you saved, one tap away.',
+                '${formatSongCount(state.songs.length)} · '
+                '${playlists.length} playlist${playlists.length == 1 ? '' : 's'}',
                 style: textTheme.bodyMedium?.copyWith(
                   color: SonoraColors.muted,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               LocalSearchField(
                 controller: search,
                 onChanged: (value) => setState(() {
@@ -87,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   searching = value.trim().isNotEmpty;
                 }),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               if (searching) ...[
                 SectionHeading(
                   'Search results',
@@ -139,37 +199,113 @@ class _HomeScreenState extends State<HomeScreen> {
                       onMenu: () => showMediaOptions(context, item),
                     ),
                   ),
-              ] else if (playlists.isEmpty) ...[
-                _EmptyPlaylists(
-                  onCreate: () => showPlaylistNameDialog(context),
-                ),
               ] else ...[
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: gap,
-                    mainAxisSpacing: gap,
-                    mainAxisExtent: cardHeight,
+                Row(
+                  children: [
+                    Expanded(
+                      child: GradientActionButton(
+                        label: 'Create playlist',
+                        icon: Icons.add_rounded,
+                        onPressed: () => showCreatePlaylistSheet(context),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    GlassIconButton(
+                      icon: Icons.link_rounded,
+                      tooltip: 'Import playlist from link',
+                      onPressed: () => openLinkImport(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                if (playlists.isEmpty)
+                  _EmptyPlaylists(
+                    onImport: () => openLinkImport(context),
+                  )
+                else ...[
+                  Row(
+                    children: [
+                      _SortChip(
+                        label: 'Recent',
+                        selected: sort == _PlaylistSort.recent,
+                        onTap: () => setState(
+                          () => sort = _PlaylistSort.recent,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _SortChip(
+                        label: 'A–Z',
+                        selected: sort == _PlaylistSort.name,
+                        onTap: () =>
+                            setState(() => sort = _PlaylistSort.name),
+                      ),
+                      const SizedBox(width: 8),
+                      _SortChip(
+                        label: 'Most songs',
+                        selected: sort == _PlaylistSort.tracks,
+                        onTap: () =>
+                            setState(() => sort = _PlaylistSort.tracks),
+                      ),
+                    ],
                   ),
-                  itemCount: playlists.length,
-                  itemBuilder: (context, index) {
-                    final playlist = playlists[index];
-                    return _HomePlaylistCard(
-                      key: ValueKey('home-playlist-${playlist.id}'),
-                      playlist: playlist,
-                      width: cardWidth,
-                      onTap: () => _openPlaylist(context, playlist),
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: () => showPlaylistNameDialog(context),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Create new playlist'),
-                ),
+                  const SizedBox(height: 14),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: gap,
+                      mainAxisSpacing: gap,
+                      mainAxisExtent: cardWidth,
+                    ),
+                    itemCount: playlists.length,
+                    itemBuilder: (context, index) {
+                      final playlist = playlists[index];
+                      return _HomePlaylistCard(
+                        key: ValueKey('home-playlist-${playlist.id}'),
+                        playlist: playlist,
+                        songs: songsByPlaylist[playlist.id] ?? const [],
+                        width: cardWidth,
+                        onTap: () => _openPlaylist(context, playlist),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => showCreatePlaylistSheet(context),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Create new playlist'),
+                  ),
+                  if (recent.isNotEmpty) ...[
+                    const SizedBox(height: 28),
+                    SectionHeading(
+                      'Recently played',
+                      action: 'Library',
+                      onAction: () => state.setTab(1),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: shelfHeight,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
+                        itemCount: recent.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 14),
+                        itemBuilder: (context, index) {
+                          final item = recent[index];
+                          return HorizontalMediaCard(
+                            item: item,
+                            width: shelfWidth,
+                            onTap: () {
+                              state.playItem(item);
+                              widget.onOpenPlayer();
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ],
               ],
             ]),
           ),
@@ -194,46 +330,102 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _EmptyPlaylists extends StatelessWidget {
-  const _EmptyPlaylists({required this.onCreate});
+class _SortChip extends StatelessWidget {
+  const _SortChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final VoidCallback onCreate;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Icon(
-              Icons.queue_music_outlined,
-              size: 32,
-              color: SonoraColors.primary,
+    return Material(
+      color: selected
+          ? SonoraColors.primary.withValues(alpha: .18)
+          : SonoraColors.surface.withValues(alpha: .7),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(999),
+        side: BorderSide(
+          color: selected
+              ? SonoraColors.primary.withValues(alpha: .7)
+              : SonoraColors.border,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: selected ? SonoraColors.primary : SonoraColors.muted,
             ),
-            const SizedBox(height: 12),
-            Text(
-              'Add Your Own Now!',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Create a playlist, then fill it with songs from your library.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: SonoraColors.muted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyPlaylists extends StatelessWidget {
+  const _EmptyPlaylists({required this.onImport});
+
+  final VoidCallback onImport;
+
+  @override
+  Widget build(BuildContext context) {
+    return GradientBorderPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    SonoraColors.primary.withValues(alpha: .35),
+                    SonoraColors.accent.withValues(alpha: .2),
+                  ],
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.queue_music_rounded,
+                color: SonoraColors.text,
+                size: 22,
               ),
             ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onCreate,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Create playlist'),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Add Your Own Now!',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Build a playlist from your music, or pull the track list from a '
+            'Spotify or YouTube link.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            onPressed: onImport,
+            icon: const Icon(Icons.link_rounded, size: 18),
+            label: const Text('Import from a link'),
+          ),
+        ],
       ),
     );
   }
@@ -243,30 +435,69 @@ class _HomePlaylistCard extends StatelessWidget {
   const _HomePlaylistCard({
     super.key,
     required this.playlist,
+    required this.songs,
     required this.width,
     required this.onTap,
   });
 
   final Playlist playlist;
+  final List<MediaItem> songs;
   final double width;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final songs = SonoraScope.of(context).songsInPlaylist(playlist.id);
-    return Card(
-      margin: EdgeInsets.zero,
+    return Material(
+      color: SonoraColors.surface,
+      borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            PlaylistMosaic(songs: songs, dimension: width, cornerRadius: 16),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            PlaylistMosaic(
+              songs: songs,
+              dimension: width,
+              cornerRadius: 20,
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Color(0xE6000000)],
+                  stops: [.45, 1],
+                ),
+              ),
+            ),
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: .35),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .22),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.play_arrow_rounded,
+                  size: 20,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     playlist.name,
@@ -274,11 +505,11 @@ class _HomePlaylistCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     formatSongCount(songs.length),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: SonoraColors.muted,
+                      color: Colors.white.withValues(alpha: .72),
                     ),
                   ),
                 ],

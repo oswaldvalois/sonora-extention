@@ -237,11 +237,30 @@ atau satu APK universal lewat `flutter build apk --release`.
 Setiap APK hasil build disalin ke `~/Downloads/sonora-<versi>-<abi>.apk` supaya langsung
 bisa dipindahkan ke HP; jangan menaruhnya di folder lain.
 
+### Pembaruan aplikasi
+
+Rilis dipublikasikan di `https://github.com/oswaldvalois/sonora-extention/releases`.
+**Pengaturan → App updates** memanggil GitHub API `releases/latest`, membandingkan versi,
+mengunduh aset `sonora-<versi>-universal.apk`, lalu membuka installer Android. Proses ini
+tidak menghapus data: Android memasang APK sebagai pembaruan selama `applicationId` dan
+tanda tangannya sama.
+
+- Tag rilis harus berbentuk `v<major>.<minor>.<patch>` (mis. `v1.3.2`) dan `version` di
+  `pubspec.yaml` harus lebih tinggi dari versi terpasang.
+- Aset **universal** wajib ada; updater memilih aset yang namanya mengandung `universal`.
+- Workflow `.github/workflows/release.yml` berjalan saat tag `v*` di-push dan membuat
+  GitHub Release berisi tiga APK split + satu APK universal. Secret yang dibutuhkan:
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+  `ANDROID_KEY_PASSWORD`.
+- Build lokal memakai `key.properties` bila ada; jika tidak, jatuh ke kunci debug agar
+  instalasi lama tetap bisa diperbarui. Untuk rilis ke publik, buat release keystore
+  sendiri dan simpan cadangannya — mengganti kunci memaksa pengguna uninstall sekali.
+
 Konfigurasi Android: `minSdk 24`, `targetSdk 36`, `applicationId id.sonora.sonora`.
 Manifest memuat `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`,
-`POST_NOTIFICATIONS` untuk pemutaran background, dan `INTERNET` untuk membaca daftar judul
-dari tautan Spotify/YouTube, serta service
-`com.ryanheise.audioservice.AudioService` dan receiver tombol media.
+`POST_NOTIFICATIONS` untuk pemutaran background, `INTERNET` untuk tautan Spotify/YouTube
+dan pengecekan pembaruan, serta `REQUEST_INSTALL_PACKAGES` untuk memasang APK unduhan.
+Service `com.ryanheise.audioservice.AudioService` dan receiver tombol media tetap dipakai.
 
 ## Pengujian
 

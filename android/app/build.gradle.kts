@@ -1,8 +1,20 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Opsional: dipakai CI dan build rilis lokal. Bila tidak ada, build memakai
+// kunci debug yang sama dengan rilis sebelumnya agar update tetap diterima.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+val hasReleaseSigning = keystorePropertiesFile.exists()
 
 android {
     namespace = "id.sonora.sonora"
@@ -12,6 +24,17 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
     }
 
     defaultConfig {
@@ -28,9 +51,13 @@ android {
 
     buildTypes {
         release {
-            // Rilis produksi memerlukan konfigurasi penandatanganan terpisah.
-            // Kunci debug hanya digunakan agar varian ini dapat diuji secara lokal.
-            signingConfig = signingConfigs.getByName("debug")
+            // Kunci debug dipakai bila key.properties tidak ada, supaya APK
+            // tetap bisa menimpa instalasi lama (signature harus sama).
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

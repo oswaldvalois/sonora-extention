@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets/shared.dart';
 import 'library_screen.dart';
 import 'link_import_screen.dart';
+import 'update_dialog.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -178,9 +179,19 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             _SettingRow(
+              icon: Icons.system_update_alt_rounded,
+              title: 'App updates',
+              subtitle: 'Check GitHub Releases for a newer APK',
+              trailing: IconButton(
+                tooltip: 'Check for updates',
+                onPressed: () => showUpdateDialog(context),
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ),
+            _SettingRow(
               icon: Icons.info_outline_rounded,
               title: 'About SONORA',
-              subtitle: 'Version 1.3.0',
+              subtitle: 'Version 1.3.1',
               trailing: IconButton(
                 tooltip: 'About the app',
                 onPressed: () => _showAbout(context),
@@ -218,12 +229,12 @@ class SettingsScreen extends StatelessWidget {
                       'from your library does not delete the original file on '
                       'your device.'
                 : 'A local, offline-first music and video player.\n\n'
-                      'Version 1.3.0 adds a playlist builder with universal '
-                      'library search, a redesigned home with aurora motion, '
-                      'and keeps media import, MP3/MP4 playback, a saved queue '
-                      'and playlists, media notifications, last-position '
-                      'restore, and playlist import from Spotify or YouTube '
-                      'links.\n\n'
+                      'Version 1.3.1 adds in-app updates from GitHub Releases '
+                      'and keeps the playlist builder with universal library '
+                      'search, the aurora home, media import, MP3/MP4 playback, '
+                      'a saved queue and playlists, media notifications, '
+                      'last-position restore, and playlist import from Spotify '
+                      'or YouTube links.\n\n'
                       'Artwork is read from embedded covers when available; '
                       'otherwise the app draws its own. The Manrope font is '
                       'used under the SIL Open Font License.',

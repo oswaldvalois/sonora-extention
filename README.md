@@ -32,7 +32,7 @@
   <a href="#log-perubahan">Log perubahan</a>
 </p>
 
-SONORA adalah pemutar musik dan video **lokal** untuk Android dengan tema **Premium Dark Aurora**. Proyek ini menggunakan Flutter dan Dart, berjalan sepenuhnya offline, dan tidak memiliki akun, server, maupun telemetri.
+SONORA adalah pemutar musik dan video **lokal** untuk Android dengan tema **Premium Dark Aurora**. Proyek ini menggunakan Flutter dan Dart. Pemutaran berjalan offline; internet hanya dipakai untuk membaca tautan Spotify/YouTube dan mengecek pembaruan APK. Tidak ada akun, unggahan media, atau telemetri.
 
 ## Tangkapan layar
 
@@ -50,7 +50,7 @@ pada 25 November 2026, memakai aplikasi versi 1.0.0 dengan media hasil impor.
 | <img src="docs/assets/screenshots/10-hasil-youtube.png" width="240" alt="Hasil baca tautan YouTube"> | <img src="docs/assets/screenshots/11-playlist-tautan.png" width="240" alt="Playlist hasil impor tautan"> | |
 | **Hasil YouTube** — judul video dicocokkan ke lagu lokal | **Playlist hasil tautan** — berisi lagu yang cocok | |
 
-## Status: 1.3.0 — playlist builder dan Home aurora
+## Status: 1.3.2 — pembaruan in-app
 
 Seluruh butir MVP pada PRD (`~/Unduhan/prd.md`) sudah diimplementasikan: impor media dari perangkat, pemutaran MP3 dan MP4, antrean dan playlist yang tersimpan, notifikasi media, serta pemulihan posisi terakhir.
 
@@ -247,11 +247,13 @@ tanda tangannya sama.
 
 - Tag rilis harus berbentuk `v<major>.<minor>.<patch>` (mis. `v1.3.2`) dan `version` di
   `pubspec.yaml` harus lebih tinggi dari versi terpasang.
-- Aset **universal** wajib ada; updater memilih aset yang namanya mengandung `universal`.
-- Workflow `.github/workflows/release.yml` berjalan saat tag `v*` di-push dan membuat
-  GitHub Release berisi tiga APK split + satu APK universal. Secret yang dibutuhkan:
-  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
-  `ANDROID_KEY_PASSWORD`.
+- Updater memilih APK split sesuai ABI perangkat (`arm64`, `armeabi`, `x86_64`); aset
+  universal dipakai hanya bila ABI tidak dikenali.
+- Workflow rilis tersedia sebagai `tool/release-workflow.yml`. Salin ke
+  `.github/workflows/release.yml` setelah token GitHub memiliki scope `workflow`
+  (`gh auth refresh -s workflow`). Workflow membuat GitHub Release berisi tiga APK split +
+  satu APK universal. Secret yang dibutuhkan: `ANDROID_KEYSTORE_BASE64`,
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 - Build lokal memakai `key.properties` bila ada; jika tidak, jatuh ke kunci debug agar
   instalasi lama tetap bisa diperbarui. Untuk rilis ke publik, buat release keystore
   sendiri dan simpan cadangannya — mengganti kunci memaksa pengguna uninstall sekali.
@@ -313,7 +315,9 @@ diperbarui saat ada perubahan baru, pada commit yang sama dengan perubahannya.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
-| 26 Nov 2026 | *(commit ini)* | Playlist builder (cari universal / tautan / kosong), Home aurora ekspresif, versi 1.3.0 |
+| 27 Nov 2026 | *(commit ini)* | Pembaruan in-app dari GitHub Releases, APK sesuai ABI, repo `sonora-extention`, versi 1.3.2 |
+| 26 Nov 2026 | `2a052f0` | Updater, pemilih APK per ABI, signing opsional lewat `key.properties`, versi 1.3.1 |
+| 26 Nov 2026 | `fcf5627` | Playlist builder (cari universal / tautan / kosong), Home aurora ekspresif, versi 1.3.0 |
 | 25 Nov 2026 | `fa5d9f6` | Home berbasis playlist dengan empty state “Add Your Own Now!”, seluruh antarmuka berbahasa Inggris, versi 1.2.0 |
 | 25 Nov 2026 | `cc37b5e` | Impor playlist dari tautan Spotify/YouTube dengan pencocokan ke library |
 | 23 Nov 2026 | `3f40f24` | Duplikat dikenali dari isi berkas (SHA-256), bukan nama |

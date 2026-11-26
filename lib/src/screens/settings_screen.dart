@@ -191,7 +191,7 @@ class SettingsScreen extends StatelessWidget {
             _SettingRow(
               icon: Icons.info_outline_rounded,
               title: 'About SONORA',
-              subtitle: 'Version 1.3.1',
+              subtitle: 'Version 1.3.2',
               trailing: IconButton(
                 tooltip: 'About the app',
                 onPressed: () => _showAbout(context),
@@ -229,7 +229,7 @@ class SettingsScreen extends StatelessWidget {
                       'from your library does not delete the original file on '
                       'your device.'
                 : 'A local, offline-first music and video player.\n\n'
-                      'Version 1.3.1 adds in-app updates from GitHub Releases '
+                      'Version 1.3.2 adds in-app updates from GitHub Releases '
                       'and keeps the playlist builder with universal library '
                       'search, the aurora home, media import, MP3/MP4 playback, '
                       'a saved queue and playlists, media notifications, '

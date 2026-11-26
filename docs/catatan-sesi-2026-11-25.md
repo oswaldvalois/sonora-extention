@@ -72,3 +72,19 @@ Pertanyaan arah sisanya masih terbuka:
 - Build: `flutter build apk --release --split-per-abi`.
 - Uji cepat di emulator: `emulator -avd qrgen36 -no-snapshot-save`, lalu
   `flutter build apk --debug --target-platform android-x64` dan `adb install -r`.
+
+## Pembaruan 27 November 2026 — versi 1.3.2
+
+- **Updater in-app**: Settings → App updates mengecek GitHub Releases
+  (`oswaldvalois/sonora-extention`), memilih APK sesuai ABI perangkat, mengunduh dengan
+  progres, lalu membuka installer Android. Data dipertahankan karena package dan signing
+  key sama.
+- **Repo baru**: `https://github.com/oswaldvalois/sonora-extention` (remote `origin`);
+  `Ellbaayy/sonora` disimpan sebagai remote `upstream` (hanya baca).
+- **Rilis**: `v1.3.1` dan `v1.3.2` berisi APK arm64, armeabi-v7a, x86_64, dan universal.
+  Signing memakai debug keystore yang sama (`04feda74…`) dan disimpan sebagai secret
+  Actions agar build CI tetap bisa menimpa instalasi lama.
+- **Workflow CI** ada di `tool/release-workflow.yml`; untuk mengaktifkannya jalankan
+  `gh auth refresh -s workflow`, salin ke `.github/workflows/release.yml`, lalu push.
+- Verifikasi di emulator: 1.3.1 → cek pembaruan → unduh 23 MB → installer → 1.3.2 terpasang;
+  playlist “Keep Me” tetap ada.

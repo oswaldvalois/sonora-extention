@@ -35,21 +35,38 @@ dilanjutkan tanpa membaca ulang seluruh percakapan.
 - Setelah build rilis: perbarui `~/Downloads`, jalankan `flutter analyze` + `flutter test`,
   dan commit terpisah untuk perubahan kode vs dokumentasi.
 
-## Rencana berikutnya (belum dieksekusi)
+## Rencana besar (masih berjalan)
 
-Pengguna ingin merombak hampir seluruh APK: menambah fitur baru dan menghapus fitur lama yang
-tidak sesuai selera. Brainstorming dimulai dari pertanyaan arah:
+Langkah pertama — playlist builder dan wajah baru Home — sudah dieksekusi di 1.3.0.
+Pertanyaan arah sisanya masih terbuka:
 
 1. Tetap offline-only, atau boleh online (streaming/unduh)?
 2. Data lama harus selamat (perlu migrasi) atau boleh mulai dari skema bersih?
 3. Identitas visual: pertahankan Premium Dark Aurora atau ganti total?
 4. Target pemakaian: pemutar musik pribadi, pemutar video, atau pengelola koleksi?
 
+## Pembaruan 26 November 2026 — versi 1.3.0
+
+- **Playlist builder dari Home**: satu sheet berisi tiga pilihan — cari lagu secara universal
+  di seluruh library (multi-pilih), impor tautan Spotify/YouTube, atau mulai dari playlist
+  kosong.
+- **Home ekspresif**: latar aurora bergerak (berhenti saat Reduce Motion), judul bergradasi,
+  chip urutan Recent/A–Z/Most songs, kartu playlist dengan scrim + tombol putar, rak
+  Recently played, dan empty state berbingkai gradasi.
+- **Aurora untuk semua tab** lewat `AppShell`; widget baru di `lib/src/widgets/aurora.dart`,
+  alur pembuatan playlist di `lib/src/screens/playlist_flow.dart`.
+- Versi `1.3.0+4`, commit `fcf5627`, 72 pengujian lulus, APK di
+  `~/Downloads/sonora-1.3.0-arm64.apk` dan `-arm32.apk`.
+- Catatan online: izin `INTERNET` hanya dipakai membaca daftar judul dari halaman
+  Spotify/YouTube. Pencarian universal saat ini menelusuri library lokal; streaming atau
+  pencarian katalog online belum diimplementasikan (butuh arsitektur dan keputusan hukum
+  tersendiri).
+
 ## Cara melanjutkan
 
 - Sesi asli tersimpan otomatis di
   `~/.omp/agent/sessions/-tmp/2026-11-25T07-15-21-925Z_01a2118f-1ec5-7250-b428-995672571dcc.jsonl`
-  (judul: “🎵 SONO: Rework home screen to show playlists”).
+  (judul: “oprek sonora”).
 - Repo: `~/Documents/Projects/sonora`, branch `main`, working tree bersih.
 - Flutter SDK: `/home/castro/development/flutter/bin/flutter`.
 - Build: `flutter build apk --release --split-per-abi`.

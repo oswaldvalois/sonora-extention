@@ -21,12 +21,29 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final search = TextEditingController();
+  final _scroll = ScrollController();
+  final _scrollOffset = ValueNotifier<double>(0);
   String query = '';
   bool searching = false;
   _PlaylistSort sort = _PlaylistSort.recent;
 
   @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    _scrollOffset.value = _scroll.offset.clamp(0, 180).toDouble();
+  }
+
+  @override
   void dispose() {
+    _scroll
+      ..removeListener(_onScroll)
+      ..dispose();
+    _scrollOffset.dispose();
     search.dispose();
     super.dispose();
   }
@@ -79,6 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
         lineHeight(textTheme.bodySmall);
 
     return CustomScrollView(
+      controller: _scroll,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         SliverPadding(
@@ -123,20 +141,59 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              GradientText(
-                'Your playlists',
-                style: textTheme.displaySmall!.copyWith(
-                  fontSize: 42,
-                  height: 1.08,
-                  letterSpacing: -1.8,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '${formatSongCount(state.songs.length)} · '
-                '${playlists.length} playlist${playlists.length == 1 ? '' : 's'}',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: SonoraColors.muted,
+              AnimatedBuilder(
+                animation: _scrollOffset,
+                builder: (context, child) {
+                  final t = (_scrollOffset.value / 180).clamp(0.0, 1.0);
+                  return Opacity(
+                    opacity: 1 - .35 * t,
+                    child: Transform.translate(
+                      offset: Offset(0, -6 * t),
+                      child: Transform.scale(
+                        scale: 1 - .04 * t,
+                        alignment: Alignment.centerLeft,
+                        child: child,
+                      ),
+                    ),
+                  );
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GradientText(
+                      'Your playlists',
+                      style: textTheme.displaySmall!.copyWith(
+                        fontSize: 42,
+                        height: 1.08,
+                        letterSpacing: -1.8,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 260),
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween(
+                            begin: const Offset(0, .25),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: Text(
+                        '${formatSongCount(state.songs.length)} · '
+                        '${playlists.length} '
+                        'playlist${playlists.length == 1 ? '' : 's'}',
+                        key: ValueKey(
+                          '${state.songs.length}-${playlists.length}',
+                        ),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: SonoraColors.muted,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 22),
@@ -206,6 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: GradientActionButton(
                         label: 'Create playlist',
                         icon: Icons.add_rounded,
+                        animate: !state.reduceMotion,
                         onPressed: () => showCreatePlaylistSheet(context),
                       ),
                     ),
@@ -261,12 +319,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemCount: playlists.length,
                     itemBuilder: (context, index) {
                       final playlist = playlists[index];
-                      return _HomePlaylistCard(
-                        key: ValueKey('home-playlist-${playlist.id}'),
-                        playlist: playlist,
-                        songs: songsByPlaylist[playlist.id] ?? const [],
-                        width: cardWidth,
-                        onTap: () => _openPlaylist(context, playlist),
+                      return StaggeredReveal(
+                        key: ValueKey('reveal-${playlist.id}'),
+                        index: index,
+                        animate: !state.reduceMotion,
+                        child: PressScale(
+                          child: _HomePlaylistCard(
+                            key: ValueKey('home-playlist-${playlist.id}'),
+                            playlist: playlist,
+                            songs: songsByPlaylist[playlist.id] ?? const [],
+                            width: cardWidth,
+                            onTap: () => _openPlaylist(context, playlist),
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -456,10 +521,13 @@ class _HomePlaylistCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            PlaylistMosaic(
-              songs: songs,
-              dimension: width,
-              cornerRadius: 20,
+            Hero(
+              tag: 'playlist-cover-${playlist.id}',
+              child: PlaylistMosaic(
+                songs: songs,
+                dimension: width,
+                cornerRadius: 20,
+              ),
             ),
             const DecoratedBox(
               decoration: BoxDecoration(

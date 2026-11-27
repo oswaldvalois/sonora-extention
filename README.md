@@ -50,7 +50,7 @@ pada 25 November 2026, memakai aplikasi versi 1.0.0 dengan media hasil impor.
 | <img src="docs/assets/screenshots/10-hasil-youtube.png" width="240" alt="Hasil baca tautan YouTube"> | <img src="docs/assets/screenshots/11-playlist-tautan.png" width="240" alt="Playlist hasil impor tautan"> | |
 | **Hasil YouTube** — judul video dicocokkan ke lagu lokal | **Playlist hasil tautan** — berisi lagu yang cocok | |
 
-## Status: 1.3.2 — pembaruan in-app
+## Status: 1.3.3 — animasi antarmuka
 
 Seluruh butir MVP pada PRD (`~/Unduhan/prd.md`) sudah diimplementasikan: impor media dari perangkat, pemutaran MP3 dan MP4, antrean dan playlist yang tersimpan, notifikasi media, serta pemulihan posisi terakhir.
 
@@ -74,9 +74,13 @@ Yang tersedia:
 - **Pembuatan playlist dari Home**: satu lembar berisi tiga pilihan — mulai kosong, cari lagu
   secara universal di seluruh library (judul/artis/album) dengan pilihan banyak lagu, atau
   tempel tautan Spotify/YouTube.
-- **Tampilan ekspresif**: latar aurora bergerak pelan (ikut Reduce Motion), judul bergradasi,
-  kartu playlist dengan scrim dan tombol putar, chip pengurutan Recent/A–Z/Most songs, serta
-  rak Recently played di Home.
+- **Tampilan ekspresif**: latar aurora bergerak pelan, judul bergradasi, kartu playlist
+  dengan scrim dan tombol putar, chip pengurutan Recent/A–Z/Most songs, serta rak
+  Recently played di Home.
+- **Animasi antarmuka**: kartu playlist muncul berurutan (fade + naik), umpan balik tekan
+  3%, hero cover dari Home ke detail playlist, judul mengecil/memudar saat digulir, gradasi
+  tombol utama bergeser pelan, dan angka statistik bertransisi. Semua animasi berhenti saat
+  Reduce Motion aktif.
 - **Impor playlist dari tautan**: tempel tautan playlist/album/lagu Spotify atau playlist/video
   YouTube, SONORA membaca daftar judul beserta artisnya, mencocokkannya dengan lagu yang sudah
   ada di library, lalu membuat playlist dari lagu yang dicentang. Audio **tidak** diunduh dan
@@ -315,7 +319,8 @@ diperbarui saat ada perubahan baru, pada commit yang sama dengan perubahannya.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
-| 27 Nov 2026 | *(commit ini)* | Pembaruan in-app dari GitHub Releases, APK sesuai ABI, repo `sonora-extention`, versi 1.3.2 |
+| 27 Nov 2026 | *(commit ini)* | Paket animasi: stagger kartu, press scale, hero cover, judul reaktif scroll, gradasi bergerak, statistik animasi; versi 1.3.3 |
+| 27 Nov 2026 | `b1738ad` | Pembaruan in-app dari GitHub Releases, APK sesuai ABI, repo `sonora-extention`, versi 1.3.2 |
 | 26 Nov 2026 | `2a052f0` | Updater, pemilih APK per ABI, signing opsional lewat `key.properties`, versi 1.3.1 |
 | 26 Nov 2026 | `fcf5627` | Playlist builder (cari universal / tautan / kosong), Home aurora ekspresif, versi 1.3.0 |
 | 25 Nov 2026 | `fa5d9f6` | Home berbasis playlist dengan empty state “Add Your Own Now!”, seluruh antarmuka berbahasa Inggris, versi 1.2.0 |

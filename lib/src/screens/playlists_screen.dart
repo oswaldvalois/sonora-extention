@@ -335,7 +335,12 @@ class PlaylistDetailScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
           children: [
             const SizedBox(height: 12),
-            Center(child: PlaylistMosaic(songs: songs)),
+            Center(
+              child: Hero(
+                tag: 'playlist-cover-${playlist.id}',
+                child: PlaylistMosaic(songs: songs),
+              ),
+            ),
             const SizedBox(height: 24),
             Text(
               playlist.name,

@@ -320,6 +320,7 @@ class _PlaylistBuilderScreenState extends State<PlaylistBuilderScreen> {
                               : 'Create playlist '
                                     '(${formatSongCount(_selected.length)})',
                           icon: Icons.playlist_add_rounded,
+                          animate: !state.reduceMotion,
                           onPressed: _saving ? null : _create,
                         ),
                       ],

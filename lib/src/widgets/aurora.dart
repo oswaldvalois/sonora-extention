@@ -170,68 +170,242 @@ class GradientText extends StatelessWidget {
   }
 }
 
-/// Tombol utama dengan isian gradasi dan bayangan halus.
-class GradientActionButton extends StatelessWidget {
+/// Tombol utama dengan isian gradasi yang bergeser pelan.
+class GradientActionButton extends StatefulWidget {
   const GradientActionButton({
     super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.animate = true,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback? onPressed;
 
+  /// Dimatikan saat Reduce Motion aktif.
+  final bool animate;
+
+  @override
+  State<GradientActionButton> createState() => _GradientActionButtonState();
+}
+
+class _GradientActionButtonState extends State<GradientActionButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 8),
+  );
+
+  bool get _shouldAnimate =>
+      widget.animate && AuroraBackdrop.animationsEnabled;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_shouldAnimate) _controller.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant GradientActionButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_shouldAnimate && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!_shouldAnimate && _controller.isAnimating) {
+      _controller.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null;
+    final enabled = widget.onPressed != null;
     return Opacity(
       opacity: enabled ? 1 : .5,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [SonoraColors.primary, SonoraColors.accent],
-          ),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: SonoraColors.primary.withValues(alpha: .28),
-              blurRadius: 22,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(18),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 20, color: const Color(0xFF171024)),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: const Color(0xFF171024),
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+      child: PressScale(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final shift = math.sin(_controller.value * 2 * math.pi) * .35;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment(-1 + shift, -.4),
+                  end: Alignment(1 + shift, .4),
+                  colors: const [
+                    SonoraColors.primary,
+                    SonoraColors.accent,
+                    SonoraColors.primary,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: SonoraColors.primary.withValues(alpha: .28),
+                    blurRadius: 22,
+                    offset: const Offset(0, 8),
                   ),
                 ],
+              ),
+              child: child,
+            );
+          },
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: widget.onPressed,
+              borderRadius: BorderRadius.circular(18),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 18,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      widget.icon,
+                      size: 20,
+                      color: const Color(0xFF171024),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        widget.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: const Color(0xFF171024),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Memunculkan anak dengan fade + naik, berurutan sesuai [index].
+class StaggeredReveal extends StatefulWidget {
+  const StaggeredReveal({
+    super.key,
+    required this.index,
+    required this.child,
+    this.animate = true,
+  });
+
+  final int index;
+  final Widget child;
+  final bool animate;
+
+  @override
+  State<StaggeredReveal> createState() => _StaggeredRevealState();
+}
+
+class _StaggeredRevealState extends State<StaggeredReveal>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _curve;
+
+  bool get _shouldAnimate =>
+      widget.animate && AuroraBackdrop.animationsEnabled;
+
+  @override
+  void initState() {
+    super.initState();
+    final delayMs = (widget.index * 55).clamp(0, 550);
+    final durationMs = 420 + delayMs;
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: durationMs),
+    );
+    _curve = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(
+        delayMs / durationMs,
+        1,
+        curve: Curves.easeOutCubic,
+      ),
+    );
+    if (_shouldAnimate) {
+      _controller.forward();
+    } else {
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant StaggeredReveal oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_shouldAnimate && _controller.value == 0) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _curve,
+      builder: (context, child) => Opacity(
+        opacity: _curve.value.clamp(0, 1),
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - _curve.value)),
+          child: child,
+        ),
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+/// Umpan balik tekan: mengecil 3% selama pointer menempel.
+class PressScale extends StatefulWidget {
+  const PressScale({super.key, required this.child, this.scale = .97});
+
+  final Widget child;
+  final double scale;
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => _setPressed(true),
+      onPointerUp: (_) => _setPressed(false),
+      onPointerCancel: (_) => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed ? widget.scale : 1,
+        duration: const Duration(milliseconds: 90),
+        curve: Curves.easeOut,
+        child: widget.child,
       ),
     );
   }

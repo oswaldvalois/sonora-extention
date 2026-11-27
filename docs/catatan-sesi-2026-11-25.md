@@ -88,3 +88,12 @@ Pertanyaan arah sisanya masih terbuka:
   `gh auth refresh -s workflow`, salin ke `.github/workflows/release.yml`, lalu push.
 - Verifikasi di emulator: 1.3.1 → cek pembaruan → unduh 23 MB → installer → 1.3.2 terpasang;
   playlist “Keep Me” tetap ada.
+
+## Pembaruan 27 November 2026 — versi 1.3.3 (animasi)
+
+- Staggered reveal kartu playlist, press scale 0.97, hero cover Home → detail playlist,
+  judul reaktif scroll, gradasi tombol utama bergeser (8 dtk), statistik bertransisi.
+- Semua animasi menghormati Reduce Motion dan `AuroraBackdrop.animationsEnabled`
+  (dimatikan di widget test agar `pumpAndSettle` tidak menunggu animasi tak berhenti).
+- Rilis `v1.3.3` di GitHub; APK arm64/arm32 di `~/Downloads/sonora-1.3.3-*`.
+- Verifikasi emulator: Home, hero flight, dan mode Reduce Motion; 75 tes lulus.

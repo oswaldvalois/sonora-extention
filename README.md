@@ -50,7 +50,7 @@ pada 25 November 2026, memakai aplikasi versi 1.0.0 dengan media hasil impor.
 | <img src="docs/assets/screenshots/10-hasil-youtube.png" width="240" alt="Hasil baca tautan YouTube"> | <img src="docs/assets/screenshots/11-playlist-tautan.png" width="240" alt="Playlist hasil impor tautan"> | |
 | **Hasil YouTube** — judul video dicocokkan ke lagu lokal | **Playlist hasil tautan** — berisi lagu yang cocok | |
 
-## Status: 1.3.3 — animasi antarmuka
+## Status: 1.3.4 — intro logo animasi
 
 Seluruh butir MVP pada PRD (`~/Unduhan/prd.md`) sudah diimplementasikan: impor media dari perangkat, pemutaran MP3 dan MP4, antrean dan playlist yang tersimpan, notifikasi media, serta pemulihan posisi terakhir.
 
@@ -77,6 +77,9 @@ Yang tersedia:
 - **Tampilan ekspresif**: latar aurora bergerak pelan, judul bergradasi, kartu playlist
   dengan scrim dan tombol putar, chip pengurutan Recent/A–Z/Most songs, serta rak
   Recently played di Home.
+- **Intro pembuka**: logo SONORA muncul dengan skala elastis dan glow di atas gradasi
+  ungu–putih yang bergerak; wordmark dan tagline menyusul, lalu memudar ke beranda.
+  Ketuk untuk melewati. Native splash Android memakai ikon SONORA dan gradasi yang sama.
 - **Animasi antarmuka**: kartu playlist muncul berurutan (fade + naik), umpan balik tekan
   3%, hero cover dari Home ke detail playlist, judul mengecil/memudar saat digulir, gradasi
   tombol utama bergeser pelan, dan angka statistik bertransisi. Semua animasi berhenti saat
@@ -319,7 +322,8 @@ diperbarui saat ada perubahan baru, pada commit yang sama dengan perubahannya.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
-| 27 Nov 2026 | *(commit ini)* | Paket animasi: stagger kartu, press scale, hero cover, judul reaktif scroll, gradasi bergerak, statistik animasi; versi 1.3.3 |
+| 27 Nov 2026 | *(commit ini)* | Intro logo animasi di gradasi ungu–putih live, ikon launcher SONORA, native splash senada; versi 1.3.4 |
+| 27 Nov 2026 | `c9d521e` | Paket animasi: stagger kartu, press scale, hero cover, judul reaktif scroll, gradasi bergerak, statistik animasi; versi 1.3.3 |
 | 27 Nov 2026 | `b1738ad` | Pembaruan in-app dari GitHub Releases, APK sesuai ABI, repo `sonora-extention`, versi 1.3.2 |
 | 26 Nov 2026 | `2a052f0` | Updater, pemilih APK per ABI, signing opsional lewat `key.properties`, versi 1.3.1 |
 | 26 Nov 2026 | `fcf5627` | Playlist builder (cari universal / tautan / kosong), Home aurora ekspresif, versi 1.3.0 |

@@ -13,6 +13,7 @@ import 'package:sonora/src/data/models.dart';
 import 'package:sonora/src/media/media_item.dart';
 import 'package:sonora/src/media/media_library.dart';
 import 'package:sonora/src/playback/audio_engine.dart';
+import 'package:sonora/src/screens/intro_screen.dart';
 import 'package:sonora/src/theme.dart';
 import 'package:sonora/src/widgets/aurora.dart';
 
@@ -110,6 +111,7 @@ Future<Harness> createHarness({
   bool autoAdvance = false,
 }) async {
   AuroraBackdrop.animationsEnabled = false;
+  IntroGate.enabled = false;
   final root = Directory.systemTemp.createTempSync('sonora_test_');
   final backend = SonoraBackend(SonoraDatabase(NativeDatabase.memory()));
   if (seeds.isNotEmpty) {

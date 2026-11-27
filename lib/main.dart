@@ -9,6 +9,7 @@ import 'src/data/backend.dart';
 import 'src/data/database.dart';
 import 'src/media/media_library.dart';
 import 'src/playback/audio_handler.dart';
+import 'src/screens/intro_screen.dart';
 import 'src/theme.dart';
 
 Future<void> main() async {
@@ -99,7 +100,10 @@ class SonoraApp extends StatelessWidget {
             cyanAccent: state.cyanAccent,
             reduceMotion: state.reduceMotion,
           ),
-          home: AppShell(startupWarning: startupWarning),
+          home: IntroGate(
+            reduceMotion: state.reduceMotion,
+            child: AppShell(startupWarning: startupWarning),
+          ),
         ),
       ),
     );

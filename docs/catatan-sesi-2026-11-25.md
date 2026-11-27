@@ -97,3 +97,13 @@ Pertanyaan arah sisanya masih terbuka:
   (dimatikan di widget test agar `pumpAndSettle` tidak menunggu animasi tak berhenti).
 - Rilis `v1.3.3` di GitHub; APK arm64/arm32 di `~/Downloads/sonora-1.3.3-*`.
 - Verifikasi emulator: Home, hero flight, dan mode Reduce Motion; 75 tes lulus.
+
+## Pembaruan 27 November 2026 — versi 1.3.4 (intro)
+
+- **Intro pembuka**: logo SONORA skala elastis + glow di atas gradasi ungu–putih yang
+  bergerak (CustomPainter), wordmark + tagline menyusul, lalu fade ke beranda. Ketuk untuk
+  melewati; Reduce Motion memakai versi 900 ms tanpa gerak.
+- **Ikon launcher** digenerate dari `BrandMark` (golden test sementara) untuk semua density;
+  native splash Android memakai gradasi senada tanpa ikon Flutter.
+- **Status bar** intro memakai ikon gelap; setelah intro kembali ke ikon terang.
+- Verifikasi emulator lewat screenrecord; rilis `v1.3.4`; 75 tes lulus.

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../artwork.dart';
 import '../widgets/aurora.dart';
 
 /// Menampilkan intro logo sekali saat aplikasi dibuka.
@@ -192,8 +191,10 @@ class _IntroScreenState extends State<IntroScreen>
                             child: Transform.scale(
                               scale: _logoScale.value,
                               child: Container(
+                                width: 136,
+                                height: 136,
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(38),
+                                  borderRadius: BorderRadius.circular(32),
                                   boxShadow: [
                                     BoxShadow(
                                       color: const Color(
@@ -204,9 +205,13 @@ class _IntroScreenState extends State<IntroScreen>
                                     ),
                                   ],
                                 ),
-                                child: const BrandMark(
-                                  size: 112,
-                                  compact: true,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(32),
+                                  child: Image.asset(
+                                    'assets/images/sonora-icon.png',
+                                    fit: BoxFit.cover,
+                                    filterQuality: FilterQuality.medium,
+                                  ),
                                 ),
                               ),
                             ),

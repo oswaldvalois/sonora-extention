@@ -107,3 +107,12 @@ Pertanyaan arah sisanya masih terbuka:
   native splash Android memakai gradasi senada tanpa ikon Flutter.
 - **Status bar** intro memakai ikon gelap; setelah intro kembali ke ikon terang.
 - Verifikasi emulator lewat screenrecord; rilis `v1.3.4`; 75 tes lulus.
+
+## Pembaruan 5 Desember 2026 — versi 1.3.5 (ikon baru)
+
+- Ikon aplikasi diganti dari `~/Downloads/sonora-icon.png`: seluruh density mipmap,
+  adaptive icon (`mipmap-anydpi-v26` + foreground 432 px), dan aset Flutter
+  `assets/images/sonora-icon.png` untuk logo intro.
+- Native splash ikut memakai ikon baru; intro menampilkan artwork yang sama.
+- Rilis `v1.3.5` diunggah lewat REST API (gh sempat 401); aset arm64, armeabi-v7a,
+  x86_64, universal lengkap. Verifikasi launcher + splash di emulator.

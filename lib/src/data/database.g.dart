@@ -166,6 +166,60 @@ class $MediaItemsTable extends MediaItems
     requiredDuringInsert: false,
     defaultValue: const Constant('available'),
   );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('local'),
+  );
+  static const VerificationMeta _externalIdMeta = const VerificationMeta(
+    'externalId',
+  );
+  @override
+  late final GeneratedColumn<String> externalId = GeneratedColumn<String>(
+    'external_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _streamUrlMeta = const VerificationMeta(
+    'streamUrl',
+  );
+  @override
+  late final GeneratedColumn<String> streamUrl = GeneratedColumn<String>(
+    'stream_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _artworkUrlMeta = const VerificationMeta(
+    'artworkUrl',
+  );
+  @override
+  late final GeneratedColumn<String> artworkUrl = GeneratedColumn<String>(
+    'artwork_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseUrlMeta = const VerificationMeta(
+    'licenseUrl',
+  );
+  @override
+  late final GeneratedColumn<String> licenseUrl = GeneratedColumn<String>(
+    'license_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -183,6 +237,11 @@ class $MediaItemsTable extends MediaItems
     lastPlayedAt,
     playCount,
     availability,
+    source,
+    externalId,
+    streamUrl,
+    artworkUrl,
+    licenseUrl,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -307,6 +366,36 @@ class $MediaItemsTable extends MediaItems
         ),
       );
     }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('external_id')) {
+      context.handle(
+        _externalIdMeta,
+        externalId.isAcceptableOrUnknown(data['external_id']!, _externalIdMeta),
+      );
+    }
+    if (data.containsKey('stream_url')) {
+      context.handle(
+        _streamUrlMeta,
+        streamUrl.isAcceptableOrUnknown(data['stream_url']!, _streamUrlMeta),
+      );
+    }
+    if (data.containsKey('artwork_url')) {
+      context.handle(
+        _artworkUrlMeta,
+        artworkUrl.isAcceptableOrUnknown(data['artwork_url']!, _artworkUrlMeta),
+      );
+    }
+    if (data.containsKey('license_url')) {
+      context.handle(
+        _licenseUrlMeta,
+        licenseUrl.isAcceptableOrUnknown(data['license_url']!, _licenseUrlMeta),
+      );
+    }
     return context;
   }
 
@@ -376,6 +465,26 @@ class $MediaItemsTable extends MediaItems
         DriftSqlType.string,
         data['${effectivePrefix}availability'],
       )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      externalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}external_id'],
+      ),
+      streamUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stream_url'],
+      ),
+      artworkUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artwork_url'],
+      ),
+      licenseUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license_url'],
+      ),
     );
   }
 
@@ -401,6 +510,13 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
   final int? lastPlayedAt;
   final int playCount;
   final String availability;
+
+  /// `local` untuk berkas di perangkat, `jamendo` untuk katalog daring.
+  final String source;
+  final String? externalId;
+  final String? streamUrl;
+  final String? artworkUrl;
+  final String? licenseUrl;
   const MediaRow({
     required this.id,
     required this.uri,
@@ -417,6 +533,11 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     this.lastPlayedAt,
     required this.playCount,
     required this.availability,
+    required this.source,
+    this.externalId,
+    this.streamUrl,
+    this.artworkUrl,
+    this.licenseUrl,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -450,6 +571,19 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     }
     map['play_count'] = Variable<int>(playCount);
     map['availability'] = Variable<String>(availability);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || externalId != null) {
+      map['external_id'] = Variable<String>(externalId);
+    }
+    if (!nullToAbsent || streamUrl != null) {
+      map['stream_url'] = Variable<String>(streamUrl);
+    }
+    if (!nullToAbsent || artworkUrl != null) {
+      map['artwork_url'] = Variable<String>(artworkUrl);
+    }
+    if (!nullToAbsent || licenseUrl != null) {
+      map['license_url'] = Variable<String>(licenseUrl);
+    }
     return map;
   }
 
@@ -484,6 +618,19 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
           : Value(lastPlayedAt),
       playCount: Value(playCount),
       availability: Value(availability),
+      source: Value(source),
+      externalId: externalId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(externalId),
+      streamUrl: streamUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(streamUrl),
+      artworkUrl: artworkUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(artworkUrl),
+      licenseUrl: licenseUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(licenseUrl),
     );
   }
 
@@ -508,6 +655,11 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
       lastPlayedAt: serializer.fromJson<int?>(json['lastPlayedAt']),
       playCount: serializer.fromJson<int>(json['playCount']),
       availability: serializer.fromJson<String>(json['availability']),
+      source: serializer.fromJson<String>(json['source']),
+      externalId: serializer.fromJson<String?>(json['externalId']),
+      streamUrl: serializer.fromJson<String?>(json['streamUrl']),
+      artworkUrl: serializer.fromJson<String?>(json['artworkUrl']),
+      licenseUrl: serializer.fromJson<String?>(json['licenseUrl']),
     );
   }
   @override
@@ -529,6 +681,11 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
       'lastPlayedAt': serializer.toJson<int?>(lastPlayedAt),
       'playCount': serializer.toJson<int>(playCount),
       'availability': serializer.toJson<String>(availability),
+      'source': serializer.toJson<String>(source),
+      'externalId': serializer.toJson<String?>(externalId),
+      'streamUrl': serializer.toJson<String?>(streamUrl),
+      'artworkUrl': serializer.toJson<String?>(artworkUrl),
+      'licenseUrl': serializer.toJson<String?>(licenseUrl),
     };
   }
 
@@ -548,6 +705,11 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     Value<int?> lastPlayedAt = const Value.absent(),
     int? playCount,
     String? availability,
+    String? source,
+    Value<String?> externalId = const Value.absent(),
+    Value<String?> streamUrl = const Value.absent(),
+    Value<String?> artworkUrl = const Value.absent(),
+    Value<String?> licenseUrl = const Value.absent(),
   }) => MediaRow(
     id: id ?? this.id,
     uri: uri ?? this.uri,
@@ -566,6 +728,11 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     lastPlayedAt: lastPlayedAt.present ? lastPlayedAt.value : this.lastPlayedAt,
     playCount: playCount ?? this.playCount,
     availability: availability ?? this.availability,
+    source: source ?? this.source,
+    externalId: externalId.present ? externalId.value : this.externalId,
+    streamUrl: streamUrl.present ? streamUrl.value : this.streamUrl,
+    artworkUrl: artworkUrl.present ? artworkUrl.value : this.artworkUrl,
+    licenseUrl: licenseUrl.present ? licenseUrl.value : this.licenseUrl,
   );
   MediaRow copyWithCompanion(MediaItemsCompanion data) {
     return MediaRow(
@@ -594,6 +761,17 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
       availability: data.availability.present
           ? data.availability.value
           : this.availability,
+      source: data.source.present ? data.source.value : this.source,
+      externalId: data.externalId.present
+          ? data.externalId.value
+          : this.externalId,
+      streamUrl: data.streamUrl.present ? data.streamUrl.value : this.streamUrl,
+      artworkUrl: data.artworkUrl.present
+          ? data.artworkUrl.value
+          : this.artworkUrl,
+      licenseUrl: data.licenseUrl.present
+          ? data.licenseUrl.value
+          : this.licenseUrl,
     );
   }
 
@@ -614,7 +792,12 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
           ..write('dateAdded: $dateAdded, ')
           ..write('lastPlayedAt: $lastPlayedAt, ')
           ..write('playCount: $playCount, ')
-          ..write('availability: $availability')
+          ..write('availability: $availability, ')
+          ..write('source: $source, ')
+          ..write('externalId: $externalId, ')
+          ..write('streamUrl: $streamUrl, ')
+          ..write('artworkUrl: $artworkUrl, ')
+          ..write('licenseUrl: $licenseUrl')
           ..write(')'))
         .toString();
   }
@@ -636,6 +819,11 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     lastPlayedAt,
     playCount,
     availability,
+    source,
+    externalId,
+    streamUrl,
+    artworkUrl,
+    licenseUrl,
   );
   @override
   bool operator ==(Object other) =>
@@ -655,7 +843,12 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
           other.dateAdded == this.dateAdded &&
           other.lastPlayedAt == this.lastPlayedAt &&
           other.playCount == this.playCount &&
-          other.availability == this.availability);
+          other.availability == this.availability &&
+          other.source == this.source &&
+          other.externalId == this.externalId &&
+          other.streamUrl == this.streamUrl &&
+          other.artworkUrl == this.artworkUrl &&
+          other.licenseUrl == this.licenseUrl);
 }
 
 class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
@@ -674,6 +867,11 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
   final Value<int?> lastPlayedAt;
   final Value<int> playCount;
   final Value<String> availability;
+  final Value<String> source;
+  final Value<String?> externalId;
+  final Value<String?> streamUrl;
+  final Value<String?> artworkUrl;
+  final Value<String?> licenseUrl;
   final Value<int> rowid;
   const MediaItemsCompanion({
     this.id = const Value.absent(),
@@ -691,6 +889,11 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
     this.lastPlayedAt = const Value.absent(),
     this.playCount = const Value.absent(),
     this.availability = const Value.absent(),
+    this.source = const Value.absent(),
+    this.externalId = const Value.absent(),
+    this.streamUrl = const Value.absent(),
+    this.artworkUrl = const Value.absent(),
+    this.licenseUrl = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MediaItemsCompanion.insert({
@@ -709,6 +912,11 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
     this.lastPlayedAt = const Value.absent(),
     this.playCount = const Value.absent(),
     this.availability = const Value.absent(),
+    this.source = const Value.absent(),
+    this.externalId = const Value.absent(),
+    this.streamUrl = const Value.absent(),
+    this.artworkUrl = const Value.absent(),
+    this.licenseUrl = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        uri = Value(uri),
@@ -732,6 +940,11 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
     Expression<int>? lastPlayedAt,
     Expression<int>? playCount,
     Expression<String>? availability,
+    Expression<String>? source,
+    Expression<String>? externalId,
+    Expression<String>? streamUrl,
+    Expression<String>? artworkUrl,
+    Expression<String>? licenseUrl,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -750,6 +963,11 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
       if (lastPlayedAt != null) 'last_played_at': lastPlayedAt,
       if (playCount != null) 'play_count': playCount,
       if (availability != null) 'availability': availability,
+      if (source != null) 'source': source,
+      if (externalId != null) 'external_id': externalId,
+      if (streamUrl != null) 'stream_url': streamUrl,
+      if (artworkUrl != null) 'artwork_url': artworkUrl,
+      if (licenseUrl != null) 'license_url': licenseUrl,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -770,6 +988,11 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
     Value<int?>? lastPlayedAt,
     Value<int>? playCount,
     Value<String>? availability,
+    Value<String>? source,
+    Value<String?>? externalId,
+    Value<String?>? streamUrl,
+    Value<String?>? artworkUrl,
+    Value<String?>? licenseUrl,
     Value<int>? rowid,
   }) {
     return MediaItemsCompanion(
@@ -788,6 +1011,11 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
       lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
       playCount: playCount ?? this.playCount,
       availability: availability ?? this.availability,
+      source: source ?? this.source,
+      externalId: externalId ?? this.externalId,
+      streamUrl: streamUrl ?? this.streamUrl,
+      artworkUrl: artworkUrl ?? this.artworkUrl,
+      licenseUrl: licenseUrl ?? this.licenseUrl,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -840,6 +1068,21 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
     if (availability.present) {
       map['availability'] = Variable<String>(availability.value);
     }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (externalId.present) {
+      map['external_id'] = Variable<String>(externalId.value);
+    }
+    if (streamUrl.present) {
+      map['stream_url'] = Variable<String>(streamUrl.value);
+    }
+    if (artworkUrl.present) {
+      map['artwork_url'] = Variable<String>(artworkUrl.value);
+    }
+    if (licenseUrl.present) {
+      map['license_url'] = Variable<String>(licenseUrl.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -864,6 +1107,11 @@ class MediaItemsCompanion extends UpdateCompanion<MediaRow> {
           ..write('lastPlayedAt: $lastPlayedAt, ')
           ..write('playCount: $playCount, ')
           ..write('availability: $availability, ')
+          ..write('source: $source, ')
+          ..write('externalId: $externalId, ')
+          ..write('streamUrl: $streamUrl, ')
+          ..write('artworkUrl: $artworkUrl, ')
+          ..write('licenseUrl: $licenseUrl, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2827,6 +3075,11 @@ typedef $$MediaItemsTableCreateCompanionBuilder = MediaItemsCompanion Function({
   Value<int?> lastPlayedAt,
   Value<int> playCount,
   Value<String> availability,
+  Value<String> source,
+  Value<String?> externalId,
+  Value<String?> streamUrl,
+  Value<String?> artworkUrl,
+  Value<String?> licenseUrl,
   Value<int> rowid,
 });
 typedef $$MediaItemsTableUpdateCompanionBuilder = MediaItemsCompanion Function({
@@ -2845,6 +3098,11 @@ typedef $$MediaItemsTableUpdateCompanionBuilder = MediaItemsCompanion Function({
   Value<int?> lastPlayedAt,
   Value<int> playCount,
   Value<String> availability,
+  Value<String> source,
+  Value<String?> externalId,
+  Value<String?> streamUrl,
+  Value<String?> artworkUrl,
+  Value<String?> licenseUrl,
   Value<int> rowid,
 });
 
@@ -2970,6 +3228,31 @@ class $$MediaItemsTableFilterComposer
 
   ColumnFilters<String> get availability => $composableBuilder(
     column: $table.availability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get externalId => $composableBuilder(
+    column: $table.externalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get streamUrl => $composableBuilder(
+    column: $table.streamUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artworkUrl => $composableBuilder(
+    column: $table.artworkUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3107,6 +3390,31 @@ class $$MediaItemsTableOrderingComposer
     column: $table.availability,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get externalId => $composableBuilder(
+    column: $table.externalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get streamUrl => $composableBuilder(
+    column: $table.streamUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artworkUrl => $composableBuilder(
+    column: $table.artworkUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MediaItemsTableAnnotationComposer
@@ -3170,6 +3478,27 @@ class $$MediaItemsTableAnnotationComposer
 
   GeneratedColumn<String> get availability => $composableBuilder(
     column: $table.availability,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get externalId => $composableBuilder(
+    column: $table.externalId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get streamUrl =>
+      $composableBuilder(column: $table.streamUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get artworkUrl => $composableBuilder(
+    column: $table.artworkUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
     builder: (column) => column,
   );
 
@@ -3267,6 +3596,11 @@ class $$MediaItemsTableTableManager
                 Value<int?> lastPlayedAt = const Value.absent(),
                 Value<int> playCount = const Value.absent(),
                 Value<String> availability = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> externalId = const Value.absent(),
+                Value<String?> streamUrl = const Value.absent(),
+                Value<String?> artworkUrl = const Value.absent(),
+                Value<String?> licenseUrl = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MediaItemsCompanion(
                 id: id,
@@ -3284,6 +3618,11 @@ class $$MediaItemsTableTableManager
                 lastPlayedAt: lastPlayedAt,
                 playCount: playCount,
                 availability: availability,
+                source: source,
+                externalId: externalId,
+                streamUrl: streamUrl,
+                artworkUrl: artworkUrl,
+                licenseUrl: licenseUrl,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3303,6 +3642,11 @@ class $$MediaItemsTableTableManager
                 Value<int?> lastPlayedAt = const Value.absent(),
                 Value<int> playCount = const Value.absent(),
                 Value<String> availability = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> externalId = const Value.absent(),
+                Value<String?> streamUrl = const Value.absent(),
+                Value<String?> artworkUrl = const Value.absent(),
+                Value<String?> licenseUrl = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MediaItemsCompanion.insert(
                 id: id,
@@ -3320,6 +3664,11 @@ class $$MediaItemsTableTableManager
                 lastPlayedAt: lastPlayedAt,
                 playCount: playCount,
                 availability: availability,
+                source: source,
+                externalId: externalId,
+                streamUrl: streamUrl,
+                artworkUrl: artworkUrl,
+                licenseUrl: licenseUrl,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

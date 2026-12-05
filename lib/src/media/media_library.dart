@@ -188,6 +188,42 @@ class MediaStorage {
     return target.path;
   }
 
+  /// Memindahkan berkas unduhan katalog ke penyimpanan media aplikasi.
+  Future<File> adoptDownloaded(File source) async {
+    final target = File(
+      p.join(mediaDir.path, '${const Uuid().v4()}.mp3'),
+    );
+    await source.copy(target.path);
+    _discard(source);
+    final copied = target.lengthSync();
+    if (copied == 0) {
+      _discard(target);
+      throw MediaImportException(
+        'The downloaded file is empty and cannot be imported.',
+      );
+    }
+    return target;
+  }
+
+  /// Menyimpan artwork unduhan; best-effort.
+  Future<File?> adoptArtwork(File source) async {
+    final target = File(
+      p.join(artworkDir.path, '${const Uuid().v4()}.jpg'),
+    );
+    try {
+      await source.copy(target.path);
+      _discard(source);
+      if (target.lengthSync() == 0) {
+        _discard(target);
+        return null;
+      }
+      return target;
+    } on FileSystemException {
+      _discard(target);
+      return null;
+    }
+  }
+
   /// Menghapus berkas salinan yang gagal; kegagalan hapus tidak ditampilkan.
   void _discard(File file) {
     try {

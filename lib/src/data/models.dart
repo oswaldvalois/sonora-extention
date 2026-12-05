@@ -46,6 +46,29 @@ class MediaDraft {
   final String? artworkPath;
 }
 
+/// Data satu track dari katalog daring sebelum disimpan sebagai media remote.
+class RemoteMediaDraft {
+  const RemoteMediaDraft({
+    required this.externalId,
+    required this.title,
+    required this.artist,
+    required this.album,
+    required this.durationMs,
+    required this.streamUrl,
+    required this.artworkUrl,
+    required this.licenseUrl,
+  });
+
+  final String externalId;
+  final String title;
+  final String artist;
+  final String album;
+  final int durationMs;
+  final String streamUrl;
+  final String artworkUrl;
+  final String licenseUrl;
+}
+
 /// Hasil satu calon media saat impor.
 enum ImportStatus { imported, duplicate, rejected }
 

@@ -95,10 +95,11 @@ class MediaArtwork extends StatelessWidget {
     this.radius = 16,
     this.hero = false,
     this.artworkPath,
+    this.artworkUrl,
   });
 
   /// Artwork untuk sebuah [MediaItem]: memakai cover dari berkas bila tersedia,
-  /// dan artwork prosedural sebagai fallback.
+  /// lalu cover daring, dan artwork prosedural sebagai fallback.
   MediaArtwork.forItem(
     MediaItem item, {
     super.key,
@@ -106,7 +107,8 @@ class MediaArtwork extends StatelessWidget {
     this.radius = 16,
     this.hero = false,
   }) : style = item.style,
-       artworkPath = item.artworkPath;
+       artworkPath = item.artworkPath,
+       artworkUrl = item.artworkUrl;
 
   final ArtworkStyle style;
   final double dimension;
@@ -116,23 +118,40 @@ class MediaArtwork extends StatelessWidget {
   /// Path cover hasil ekstraksi metadata, bila ada.
   final String? artworkPath;
 
+  /// URL cover untuk item katalog daring.
+  final String? artworkUrl;
+
   @override
   Widget build(BuildContext context) {
     final fallback = CustomPaint(painter: _ArtworkPainter(style, hero));
     final path = artworkPath;
+    final url = artworkUrl;
+    final Widget image;
+    if (path != null && path.isNotEmpty) {
+      image = Image.file(
+        File(path),
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    } else if (url != null && url.isNotEmpty) {
+      image = Image.network(
+        url,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => fallback,
+        loadingBuilder: (context, child, progress) =>
+            progress == null ? child : fallback,
+      );
+    } else {
+      image = fallback;
+    }
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: dimension,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(radius),
-          child: path == null || path.isEmpty
-              ? fallback
-              : Image.file(
-                  File(path),
-                  fit: BoxFit.cover,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => fallback,
-                ),
+          child: image,
         ),
       ),
     );
@@ -143,43 +162,45 @@ class _ArtworkPainter extends CustomPainter {
   const _ArtworkPainter(this.style, this.hero);
   final ArtworkStyle style;
   final bool hero;
+
+  static const Map<ArtworkStyle, List<Color>> _palettes = {
+    ArtworkStyle.waves: [
+      Color(0xFF263A61),
+      Color(0xFF65DDE3),
+      Color(0xFFAE8CFF),
+    ],
+    ArtworkStyle.midnight: [
+      Color(0xFF111D3D),
+      Color(0xFF89ACF7),
+      Color(0xFFAE8CFF),
+    ],
+    ArtworkStyle.orbital: [
+      Color(0xFF302341),
+      Color(0xFFAE8CFF),
+      Color(0xFFF19EAC),
+    ],
+    ArtworkStyle.bloom: [
+      Color(0xFF422C41),
+      Color(0xFFF19EAC),
+      Color(0xFFF0C980),
+    ],
+    ArtworkStyle.cassette: [
+      Color(0xFF233F43),
+      Color(0xFF65DDE3),
+      Color(0xFFF0C980),
+    ],
+    ArtworkStyle.cinema: [
+      Color(0xFF191D36),
+      Color(0xFF89ACF7),
+      Color(0xFFAE8CFF),
+    ],
+  };
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final rect = Offset.zero & size;
-    final palettes = <ArtworkStyle, List<Color>>{
-      ArtworkStyle.waves: [
-        const Color(0xFF263A61),
-        const Color(0xFF65DDE3),
-        const Color(0xFFAE8CFF),
-      ],
-      ArtworkStyle.midnight: [
-        const Color(0xFF111D3D),
-        const Color(0xFF89ACF7),
-        const Color(0xFFAE8CFF),
-      ],
-      ArtworkStyle.orbital: [
-        const Color(0xFF302341),
-        const Color(0xFFAE8CFF),
-        const Color(0xFFF19EAC),
-      ],
-      ArtworkStyle.bloom: [
-        const Color(0xFF422C41),
-        const Color(0xFFF19EAC),
-        const Color(0xFFF0C980),
-      ],
-      ArtworkStyle.cassette: [
-        const Color(0xFF233F43),
-        const Color(0xFF65DDE3),
-        const Color(0xFFF0C980),
-      ],
-      ArtworkStyle.cinema: [
-        const Color(0xFF191D36),
-        const Color(0xFF89ACF7),
-        const Color(0xFFAE8CFF),
-      ],
-    };
-    final colors = palettes[style]!;
+    final colors = _palettes[style]!;
     canvas.drawRect(
       rect,
       Paint()

@@ -22,6 +22,12 @@ class MediaItems extends Table {
   IntColumn get playCount => integer().withDefault(const Constant(0))();
   TextColumn get availability =>
       text().withDefault(const Constant('available'))();
+  /// `local` untuk berkas di perangkat, `jamendo` untuk katalog daring.
+  TextColumn get source => text().withDefault(const Constant('local'))();
+  TextColumn get externalId => text().nullable()();
+  TextColumn get streamUrl => text().nullable()();
+  TextColumn get artworkUrl => text().nullable()();
+  TextColumn get licenseUrl => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -149,7 +155,11 @@ class SonoraDatabase extends _$SonoraDatabase {
   SonoraDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  static const _externalIndex =
+      'CREATE UNIQUE INDEX IF NOT EXISTS media_items_external_unique '
+      'ON media_items(source, external_id) WHERE external_id IS NOT NULL';
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -158,9 +168,20 @@ class SonoraDatabase extends _$SonoraDatabase {
     },
     onCreate: (m) async {
       await m.createAll();
+      await customStatement(_externalIndex);
       await into(playbackStates).insert(
         PlaybackStatesCompanion.insert(id: const Value(1), updatedAt: 0),
       );
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(mediaItems, mediaItems.source);
+        await m.addColumn(mediaItems, mediaItems.externalId);
+        await m.addColumn(mediaItems, mediaItems.streamUrl);
+        await m.addColumn(mediaItems, mediaItems.artworkUrl);
+        await m.addColumn(mediaItems, mediaItems.licenseUrl);
+        await customStatement(_externalIndex);
+      }
     },
   );
 }

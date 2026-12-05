@@ -140,6 +140,18 @@ class SettingsScreen extends StatelessWidget {
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ),
+            _SettingRow(
+              icon: Icons.cloud_outlined,
+              title: 'Jamendo catalog',
+              subtitle: state.jamendoClientId.trim().isEmpty
+                  ? 'Add a client ID to search online'
+                  : 'Client ID configured',
+              trailing: IconButton(
+                tooltip: 'Configure Jamendo client ID',
+                onPressed: () => _editJamendo(context),
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ),
             if (unavailable > 0)
               _SettingRow(
                 icon: Icons.cleaning_services_outlined,
@@ -191,7 +203,7 @@ class SettingsScreen extends StatelessWidget {
             _SettingRow(
               icon: Icons.info_outline_rounded,
               title: 'About SONORA',
-              subtitle: 'Version 1.3.5',
+              subtitle: 'Version 1.4.0',
               trailing: IconButton(
                 tooltip: 'About the app',
                 onPressed: () => _showAbout(context),
@@ -212,6 +224,15 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _editJamendo(BuildContext context) async {
+    final state = SonoraScope.of(context);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (_) => _JamendoIdDialog(initialValue: state.jamendoClientId),
+    );
+    if (value != null) await state.setJamendoClientId(value);
+  }
+
   void _showAbout(BuildContext context, {bool privacy = false}) {
     showDialog<void>(
       context: context,
@@ -229,16 +250,16 @@ class SettingsScreen extends StatelessWidget {
                       'from your library does not delete the original file on '
                       'your device.'
                 : 'A local, offline-first music and video player.\n\n'
-                      'Version 1.3.5 brings the new SONORA app icon. It also '
-                      'includes the animated launch intro with the SONORA logo '
-                      'on a live purple-white gradient, plus staggered card '
-                      'reveals, press feedback, hero covers, scroll-reactive '
-                      'titles, a moving gradient CTA, and in-app updates from '
-                      'GitHub Releases. It keeps the playlist builder with '
-                      'universal library search, the aurora home, media import, '
-                      'MP3/MP4 playback, a saved queue and playlists, media '
-                      'notifications, last-position restore, and playlist '
-                      'import from Spotify or YouTube links.\n\n'
+                      'Version 1.4.0 adds the Jamendo online catalog: search, '
+                      'stream, and download Creative Commons music for offline '
+                      'playback. It keeps the animated launch intro, new app '
+                      'icon, staggered card reveals, press feedback, hero '
+                      'covers, scroll-reactive titles, a moving gradient CTA, '
+                      'and in-app updates from GitHub Releases. Local playback, '
+                      'media import, MP3/MP4 playback, a saved queue and '
+                      'playlists, media notifications, last-position restore, '
+                      'and playlist import from Spotify or YouTube links are '
+                      'unchanged.\n\n'
                       'Artwork is read from embedded covers when available; '
                       'otherwise the app draws its own. The Manrope font is '
                       'used under the SIL Open Font License.',
@@ -251,6 +272,64 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _JamendoIdDialog extends StatefulWidget {
+  const _JamendoIdDialog({required this.initialValue});
+  final String initialValue;
+
+  @override
+  State<_JamendoIdDialog> createState() => _JamendoIdDialogState();
+}
+
+class _JamendoIdDialogState extends State<_JamendoIdDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialValue,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.pop(context, _controller.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Jamendo client ID'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Create a free app at developer.jamendo.com, then paste its '
+            'client ID here. It is stored only on this device.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            autocorrect: false,
+            onSubmitted: (_) => _save(),
+            decoration: const InputDecoration(
+              labelText: 'Client ID',
+              hintText: 'Paste your Jamendo client ID',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _save, child: const Text('Save')),
+      ],
     );
   }
 }

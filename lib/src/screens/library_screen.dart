@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../media/media_item.dart';
 import '../theme.dart';
 import '../widgets/shared.dart';
+import 'online_search_tab.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key, required this.onOpenPlayer});
@@ -21,7 +22,11 @@ class _LibraryScreenState extends State<LibraryScreen>
   @override
   void initState() {
     super.initState();
-    tabs = TabController(length: 3, vsync: this);
+    tabs = TabController(length: 4, vsync: this)..addListener(_onTabChanged);
+  }
+
+  void _onTabChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -34,26 +39,7 @@ class _LibraryScreenState extends State<LibraryScreen>
   @override
   Widget build(BuildContext context) {
     final state = SonoraScope.of(context);
-    if (state.songs.isEmpty) {
-      return Column(
-        children: [
-          ScreenHeader(
-            title: 'Music library',
-            action: IconButton(
-              tooltip: 'Import music',
-              onPressed: () => runMediaImport(context, MediaKind.audio),
-              icon: const Icon(Icons.add_rounded),
-            ),
-          ),
-          Expanded(
-            child: EmptyLibrary(
-              kind: MediaKind.audio,
-              onImport: () => runMediaImport(context, MediaKind.audio),
-            ),
-          ),
-        ],
-      );
-    }
+    final onlineTab = tabs.index == 3;
     var songs = state.search(query);
     songs = [...songs]
       ..sort(
@@ -77,10 +63,11 @@ class _LibraryScreenState extends State<LibraryScreen>
             ),
           ),
         ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
+        if (!onlineTab)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
               children: [
                 LocalSearchField(
                   controller: search,
@@ -154,6 +141,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                 Tab(text: 'Songs'),
                 Tab(text: 'Artists'),
                 Tab(text: 'Albums'),
+                Tab(text: 'Online'),
               ],
             ),
           ),
@@ -175,6 +163,7 @@ class _LibraryScreenState extends State<LibraryScreen>
             groupByArtist: false,
             onOpenPlayer: widget.onOpenPlayer,
           ),
+          OnlineSearchTab(onOpenPlayer: widget.onOpenPlayer),
         ],
       ),
     );
@@ -256,6 +245,12 @@ class _SongList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = SonoraScope.of(context);
+    if (state.songs.isEmpty) {
+      return EmptyLibrary(
+        kind: MediaKind.audio,
+        onImport: () => runMediaImport(context, MediaKind.audio),
+      );
+    }
     if (songs.isEmpty) {
       return Center(
         child: Padding(

@@ -80,10 +80,13 @@ class MediaRepository {
     return ImportReport(List.unmodifiable(outcomes));
   }
 
-  Future<List<MediaRow>> all({MediaType? type}) async {
+  Future<List<MediaRow>> all({MediaType? type, String? source}) async {
     final query = _db.select(_db.mediaItems);
     if (type != null) {
       query.where((t) => t.mediaType.equals(type.value));
+    }
+    if (source != null) {
+      query.where((t) => t.source.equals(source));
     }
     query.orderBy([(t) => OrderingTerm.desc(t.dateAdded)]);
     return query.get();
@@ -113,6 +116,63 @@ class MediaRepository {
   Future<MediaRow?> byId(String id) => (_db.select(
     _db.mediaItems,
   )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<MediaRow?> byExternalId(String source, String externalId) =>
+      (_db.select(_db.mediaItems)..where(
+            (t) => t.source.equals(source) & t.externalId.equals(externalId),
+          ))
+          .getSingleOrNull();
+
+  /// Menyimpan track katalog sebagai media remote bila belum ada.
+  ///
+  /// ID stabil `jamendo-<externalId>` supaya playlist/antrean tetap menunjuk
+  /// baris yang sama ketika track diunduh kemudian.
+  Future<MediaRow> ensureRemote(RemoteMediaDraft draft) async {
+    final existing = await byExternalId('jamendo', draft.externalId);
+    if (existing != null) return existing;
+    final id = 'jamendo-${draft.externalId}';
+    await _db
+        .into(_db.mediaItems)
+        .insert(
+          MediaItemsCompanion.insert(
+            id: id,
+            uri: 'jamendo://${draft.externalId}',
+            fileName: '${draft.externalId}.mp3',
+            mediaType: MediaType.audio.value,
+            title: draft.title,
+            artist: Value(_emptyToNull(draft.artist)),
+            album: Value(_emptyToNull(draft.album)),
+            durationMs: Value(draft.durationMs),
+            fileSizeBytes: const Value(0),
+            dateAdded: _clock().millisecondsSinceEpoch,
+            source: const Value('jamendo'),
+            externalId: Value(draft.externalId),
+            streamUrl: Value(draft.streamUrl),
+            artworkUrl: Value(_emptyToNull(draft.artworkUrl)),
+            licenseUrl: Value(_emptyToNull(draft.licenseUrl)),
+          ),
+        );
+    return (await byId(id))!;
+  }
+
+  /// Menjadikan track unduhan sebagai media lokal.
+  Future<void> markDownloaded(
+    String id, {
+    required String uri,
+    required int fileSizeBytes,
+    String? artworkPath,
+  }) async {
+    await (_db.update(_db.mediaItems)..where((t) => t.id.equals(id))).write(
+      MediaItemsCompanion(
+        uri: Value(uri),
+        source: const Value('local'),
+        streamUrl: const Value(null),
+        fileSizeBytes: Value(fileSizeBytes),
+        artworkPath: Value(artworkPath),
+        availability: const Value('available'),
+      ),
+    );
+  }
 
   /// Menandai media yang berkasnya tidak lagi dapat diakses.
   Future<void> markUnavailable(String id) async {
@@ -727,6 +787,7 @@ abstract final class SettingsKeys {
   static const shuffle = 'playback.shuffle';
   static const volume = 'playback.volume';
   static const favorites = 'library.favorites';
+  static const jamendoClientId = 'catalog.jamendo_client_id';
 }
 
 /// Penampung satu digest dari konversi bertahap `sha256`.

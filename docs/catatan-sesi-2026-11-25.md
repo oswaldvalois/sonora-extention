@@ -116,3 +116,15 @@ Pertanyaan arah sisanya masih terbuka:
 - Native splash ikut memakai ikon baru; intro menampilkan artwork yang sama.
 - Rilis `v1.3.5` diunggah lewat REST API (gh sempat 401); aset arm64, armeabi-v7a,
   x86_64, universal lengkap. Verifikasi launcher + splash di emulator.
+
+## Pembaruan 5 Desember 2026 — versi 1.4.0 (katalog Jamendo)
+
+- Migrasi DB v2: kolom `source`, `external_id`, `stream_url`, `artwork_url`, `license_url`
+  pada `media_items`; data lama otomatis `local`.
+- Tab **Online** di Library: cari Jamendo, streaming via `just_audio`, tambah ke antrean/
+  playlist, unduh untuk offline. Client ID diisi di Settings (atau `--dart-define`).
+- Remote item memakai ID stabil `jamendo-<id>`; saat diunduh berubah jadi `local` tanpa
+  memutus referensi playlist/antrean.
+- Perbaikan: dialog client ID sekarang memiliki controller sendiri (menghindari assertion
+  `_dependents.isEmpty` saat dialog ditutup lalu pindah tab).
+- 83 tes lulus; rilis `v1.4.0`.

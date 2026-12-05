@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:path_provider/path_provider.dart';
 
+import 'catalog/jamendo_catalog.dart';
 import 'data/backend.dart';
 import 'data/database.dart';
 import 'data/models.dart';
@@ -88,7 +90,10 @@ class SonoraState extends ChangeNotifier {
   String _sort = 'Recently added';
   String? _notice;
   ImportProgress? _importProgress;
+  String _jamendoClientId = const String.fromEnvironment('JAMENDO_CLIENT_ID');
+  final JamendoCatalog _catalog = JamendoCatalog();
   List<MediaItem> _songs = const [];
+  List<MediaItem> _remoteSongs = const [];
   List<MediaItem> _videos = const [];
   List<Playlist> _playlists = const [];
   List<String> _queue = const [];
@@ -112,6 +117,8 @@ class SonoraState extends ChangeNotifier {
   Set<String> get favorites => Set.unmodifiable(_favorites);
   List<Playlist> get playlists => List.unmodifiable(_playlists);
   List<MediaItem> get songs => List.unmodifiable(_songs);
+  List<MediaItem> get remoteSongs => List.unmodifiable(_remoteSongs);
+  String get jamendoClientId => _jamendoClientId;
   List<MediaItem> get videos => List.unmodifiable(_videos);
   List<String> get queueIds => List.unmodifiable(_queue);
   List<MediaItem> get queue =>
@@ -149,6 +156,9 @@ class SonoraState extends ChangeNotifier {
     for (final item in _songs) {
       if (item.id == id) return item;
     }
+    for (final item in _remoteSongs) {
+      if (item.id == id) return item;
+    }
     for (final item in _videos) {
       if (item.id == id) return item;
     }
@@ -183,6 +193,50 @@ class SonoraState extends ChangeNotifier {
           ].any((field) => field.toLowerCase().contains(normalized)),
         )
         .toList(growable: false);
+  }
+
+  /// Menyimpan track katalog sebagai media remote dan mengembalikan itemnya.
+  Future<MediaItem> ensureRemoteTrack(RemoteMediaDraft draft) async {
+    final row = await backend.media.ensureRemote(draft);
+    await _reloadLibrary();
+    final item = itemById(row.id);
+    if (item == null) {
+      throw const CatalogException('The track could not be saved.');
+    }
+    return item;
+  }
+
+  /// Mengunduh track Jamendo lalu menjadikannya media lokal.
+  Future<MediaItem> downloadJamendo(
+    JamendoTrack track, {
+    void Function(int received, int total)? onProgress,
+  }) async {
+    final service = library;
+    if (service == null) {
+      throw const CatalogException(
+        'Media storage is unavailable in this session.',
+      );
+    }
+    final row = await backend.media.ensureRemote(track.toDraft());
+    final temp = await getTemporaryDirectory();
+    final file = await _catalog.download(track, temp, onProgress: onProgress);
+    final adopted = await service.storage.adoptDownloaded(file);
+    final artworkFile = await _catalog.downloadArtwork(track, temp);
+    final adoptedArtwork = artworkFile == null
+        ? null
+        : await service.storage.adoptArtwork(artworkFile);
+    await backend.media.markDownloaded(
+      row.id,
+      uri: adopted.path,
+      fileSizeBytes: adopted.lengthSync(),
+      artworkPath: adoptedArtwork?.path,
+    );
+    await _reloadLibrary();
+    final item = itemById(row.id);
+    if (item == null) {
+      throw const CatalogException('The downloaded track could not be saved.');
+    }
+    return item;
   }
 
   /// Mengambil pesan sekali tampil lalu menghapusnya.
@@ -238,6 +292,10 @@ class SonoraState extends ChangeNotifier {
         _favorites
           ..clear()
           ..addAll(favorites.split('|').where((value) => value.isNotEmpty));
+      }
+      final jamendo = await settings.read(SettingsKeys.jamendoClientId);
+      if (jamendo != null && jamendo.trim().isNotEmpty) {
+        _jamendoClientId = jamendo.trim();
       }
       _shuffleOrder = _shuffle ? _buildShuffleOrder() : null;
       _notify();
@@ -321,7 +379,7 @@ class SonoraState extends ChangeNotifier {
     positionNotifier.value = startAt;
     _notify();
     try {
-      await _engine.load(item.uri, initialPosition: startAt);
+      await _engine.load(item.playbackUri, initialPosition: startAt);
       _loadedId = item.id;
       await _engine.setVolume(_volume);
       await _engine.publishNowPlaying(item);
@@ -330,13 +388,18 @@ class SonoraState extends ChangeNotifier {
         await _recordPlay(item);
       }
     } catch (error) {
-      debugPrint('SONORA: gagal memutar ${item.uri} ($error)');
+      debugPrint('SONORA: gagal memutar ${item.playbackUri} ($error)');
       _loadedId = null;
       _playing = false;
-      _notice =
-          'File “${item.title}” could not be played. It has been marked unavailable.';
-      await backend.media.markUnavailable(item.id);
-      await _reloadLibrary();
+      if (item.isRemote) {
+        _notice =
+            'Could not stream “${item.title}”. Check your internet connection.';
+      } else {
+        _notice =
+            'File “${item.title}” could not be played. It has been marked unavailable.';
+        await backend.media.markUnavailable(item.id);
+        await _reloadLibrary();
+      }
       _notify();
     }
   }
@@ -558,6 +621,15 @@ class SonoraState extends ChangeNotifier {
   void setSort(String value) {
     _sort = value;
     _notify();
+  }
+
+  Future<void> setJamendoClientId(String value) async {
+    _jamendoClientId = value.trim();
+    _notify();
+    _persist(
+      (settings) =>
+          settings.write(SettingsKeys.jamendoClientId, _jamendoClientId),
+    );
   }
 
   void setTab(int value) {
@@ -909,11 +981,21 @@ class SonoraState extends ChangeNotifier {
       final rows = await backend.media.all();
       _songs = [
         for (final row in rows)
-          if (row.mediaType == MediaType.audio.value) _toItem(row),
+          if (row.mediaType == MediaType.audio.value &&
+              row.source == 'local')
+            _toItem(row),
+      ];
+      _remoteSongs = [
+        for (final row in rows)
+          if (row.mediaType == MediaType.audio.value &&
+              row.source != 'local')
+            _toItem(row),
       ];
       _videos = [
         for (final row in rows)
-          if (row.mediaType == MediaType.video.value) _toItem(row),
+          if (row.mediaType == MediaType.video.value &&
+              row.source == 'local')
+            _toItem(row),
       ];
       _syncShuffleOrder();
       _notify();
@@ -965,6 +1047,11 @@ class SonoraState extends ChangeNotifier {
     duration: row.durationMs == null ? 0 : (row.durationMs! / 1000).round(),
     uri: row.uri,
     artworkPath: row.artworkPath,
+    artworkUrl: row.artworkUrl,
+    source: MediaSource.fromValue(row.source),
+    externalId: row.externalId,
+    streamUrl: row.streamUrl,
+    licenseUrl: row.licenseUrl,
     kind: row.mediaType == MediaType.video.value
         ? MediaKind.video
         : MediaKind.audio,
@@ -982,6 +1069,7 @@ class SonoraState extends ChangeNotifier {
   @override
   void dispose() {
     _saveTimer?.cancel();
+    _catalog.close();
     // Simpan status terakhir sebelum state dihentikan.
     unawaited(_savePlaybackState());
     _disposed = true;

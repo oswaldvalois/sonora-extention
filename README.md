@@ -50,7 +50,7 @@ pada 25 November 2026, memakai aplikasi versi 1.0.0 dengan media hasil impor.
 | <img src="docs/assets/screenshots/10-hasil-youtube.png" width="240" alt="Hasil baca tautan YouTube"> | <img src="docs/assets/screenshots/11-playlist-tautan.png" width="240" alt="Playlist hasil impor tautan"> | |
 | **Hasil YouTube** — judul video dicocokkan ke lagu lokal | **Playlist hasil tautan** — berisi lagu yang cocok | |
 
-## Status: 1.3.5 — ikon baru
+## Status: 1.4.0 — katalog Jamendo
 
 Seluruh butir MVP pada PRD (`~/Unduhan/prd.md`) sudah diimplementasikan: impor media dari perangkat, pemutaran MP3 dan MP4, antrean dan playlist yang tersimpan, notifikasi media, serta pemulihan posisi terakhir.
 
@@ -84,6 +84,10 @@ Yang tersedia:
   3%, hero cover dari Home ke detail playlist, judul mengecil/memudar saat digulir, gradasi
   tombol utama bergeser pelan, dan angka statistik bertransisi. Semua animasi berhenti saat
   Reduce Motion aktif.
+- **Katalog Jamendo**: tab **Online** di Library untuk mencari musik Creative Commons,
+  memutar streaming, menambah ke antrean/playlist, dan mengunduhnya agar bisa diputar
+  offline. Butuh client ID Jamendo gratis yang diisi di Settings; atribusi lisensi
+  ditampilkan pada hasil.
 - **Impor playlist dari tautan**: tempel tautan playlist/album/lagu Spotify atau playlist/video
   YouTube, SONORA membaca daftar judul beserta artisnya, mencocokkannya dengan lagu yang sudah
   ada di library, lalu membuat playlist dari lagu yang dicentang. Audio **tidak** diunduh dan
@@ -322,7 +326,8 @@ diperbarui saat ada perubahan baru, pada commit yang sama dengan perubahannya.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
-| 5 Des 2026 | *(commit ini)* | Ikon aplikasi baru dari `sonora-icon.png` (semua density + aset desain); versi 1.3.5 |
+| 5 Des 2026 | *(commit ini)* | Katalog Jamendo: tab Online, streaming, antrean/playlist, unduh offline, client ID di Settings; versi 1.4.0 |
+| 5 Des 2026 | `8ea82ad` | Ikon aplikasi baru dari `sonora-icon.png` (semua density + aset desain); versi 1.3.5 |
 | 27 Nov 2026 | `12e570c` | Intro logo animasi di gradasi ungu–putih live, ikon launcher SONORA, native splash senada; versi 1.3.4 |
 | 27 Nov 2026 | `c9d521e` | Paket animasi: stagger kartu, press scale, hero cover, judul reaktif scroll, gradasi bergerak, statistik animasi; versi 1.3.3 |
 | 27 Nov 2026 | `b1738ad` | Pembaruan in-app dari GitHub Releases, APK sesuai ABI, repo `sonora-extention`, versi 1.3.2 |

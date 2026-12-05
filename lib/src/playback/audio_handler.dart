@@ -102,6 +102,7 @@ class SonoraAudioHandler extends audio.BaseAudioHandler with audio.SeekHandler {
       return;
     }
     final artPath = item.artworkPath;
+    final artUrl = item.artworkUrl;
     mediaItem.add(
       audio.MediaItem(
         id: item.id,
@@ -109,7 +110,11 @@ class SonoraAudioHandler extends audio.BaseAudioHandler with audio.SeekHandler {
         artist: item.artist,
         album: item.album,
         duration: item.duration > 0 ? Duration(seconds: item.duration) : null,
-        artUri: artPath == null ? null : Uri.file(artPath),
+        artUri: artPath != null && artPath.isNotEmpty
+            ? Uri.file(artPath)
+            : (artUrl != null && artUrl.isNotEmpty
+                  ? Uri.tryParse(artUrl)
+                  : null),
       ),
     );
   }

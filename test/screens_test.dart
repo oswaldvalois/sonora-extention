@@ -317,6 +317,25 @@ void main() {
     expect(find.text('Road Trip'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('tab Online meminta client ID Jamendo', (tester) async {
+    final harness = await createHarness(
+      seeds: [audioDraft('a.mp3', title: 'Alpha')],
+    );
+    await pumpApp(tester, harness);
+    await tester.tap(find.byKey(const ValueKey('nav-Library')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Online'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jamendo catalog'), findsOneWidget);
+    expect(find.text('Open settings'), findsOneWidget);
+
+    await harness.state.setJamendoClientId('demo-client');
+    await tester.pumpAndSettle();
+    expect(find.text('Search Jamendo (needs internet)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 void _noop() {}

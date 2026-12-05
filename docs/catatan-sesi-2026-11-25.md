@@ -128,3 +128,12 @@ Pertanyaan arah sisanya masih terbuka:
 - Perbaikan: dialog client ID sekarang memiliki controller sendiri (menghindari assertion
   `_dependents.isEmpty` saat dialog ditutup lalu pindah tab).
 - 83 tes lulus; rilis `v1.4.0`.
+
+## Rombak UI — 1.5.0
+
+- Font display **Bebas Neue** (OFL) ditambahkan untuk judul layar besar.
+- **Home**: judul raksasa bertumpuk "Your playlists" dengan gradasi putih→violet→cyan, label sapaan berhuruf kapital, kartu playlist dengan gradasi scrim, tombol play overlay, header paralaks ringan saat scroll.
+- **Player**: cover besar dengan glow violet + radial gradient di belakangnya, badge LIVE cyan saat memutar, bayangan bawah yang dalam.
+- **Header layar** (Library / Playlist / Video / Settings): ganti judul `headlineMedium` menjadi `displayLarge` Bebas Neue uppercase 44pt.
+- Tes ekspektasi teks header diperbarui (uppercase), 83 tes lulus.
+- Tidak mengubah perilaku data, playback, atau impor.

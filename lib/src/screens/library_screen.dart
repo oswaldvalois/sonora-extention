@@ -185,14 +185,21 @@ class ScreenHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: Theme.of(context).textTheme.headlineMedium),
+                Text(
+                  title.toUpperCase(),
+                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                    fontSize: 44,
+                    letterSpacing: 1.2,
+                  ),
+                ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     subtitle!,
                     style: Theme.of(context).textTheme.bodyMedium

@@ -20,6 +20,14 @@ ThemeData sonoraTheme({bool cyanAccent = false, bool reduceMotion = false}) {
   final primary = cyanAccent ? SonoraColors.accent : SonoraColors.primary;
   final secondary = cyanAccent ? SonoraColors.primary : SonoraColors.accent;
   const textTheme = TextTheme(
+    displayLarge: TextStyle(
+      fontFamily: 'Bebas Neue',
+      fontSize: 72,
+      height: 1.02,
+      fontWeight: FontWeight.w400,
+      letterSpacing: -0.8,
+      color: SonoraColors.text,
+    ),
     displaySmall: TextStyle(
       fontSize: 34,
       height: 40 / 34,

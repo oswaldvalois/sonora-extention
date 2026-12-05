@@ -50,8 +50,9 @@ class PlayerScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  letterSpacing: 1.7,
-                                  color: SonoraColors.muted,
+                                  letterSpacing: 2.4,
+                                  color: SonoraColors.accent,
+                                  fontWeight: FontWeight.w800,
                                 ),
                           ),
                         ),
@@ -69,30 +70,60 @@ class PlayerScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 26),
                     Center(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: SonoraColors.primary.withValues(
-                                alpha: .13,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Container(
+                            width: (constraints.maxWidth - 40).clamp(220.0, 340.0),
+                            height: (constraints.maxWidth - 40).clamp(220.0, 340.0),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                colors: [
+                                  SonoraColors.primary.withValues(alpha: .3),
+                                  SonoraColors.accent.withValues(alpha: .05),
+                                  Colors.transparent,
+                                ],
                               ),
-                              blurRadius: 48,
-                              spreadRadius: 2,
                             ),
-                          ],
-                        ),
-                        child: MediaArtwork.forItem(
-                          item,
-                          dimension: (constraints.maxWidth - 72).clamp(
-                            220.0,
-                            340.0,
                           ),
-                          radius: 24,
-                          hero: true,
-                        ),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: SonoraColors.primary.withValues(
+                                    alpha: .3,
+                                  ),
+                                  blurRadius: 40,
+                                  spreadRadius: 2,
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: .5),
+                                  blurRadius: 30,
+                                  offset: const Offset(0, 14),
+                                ),
+                              ],
+                            ),
+                            child: MediaArtwork.forItem(
+                              item,
+                              dimension: (constraints.maxWidth - 80).clamp(
+                                220.0,
+                                340.0,
+                              ),
+                              radius: 28,
+                              hero: true,
+                            ),
+                          ),
+                          if (state.isPlaying)
+                            Positioned(
+                              bottom: 12,
+                              right: 16,
+                              child: _LiveBadge(),
+                            ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -139,7 +170,7 @@ class PlayerScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     _SeekBar(item: item),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -161,13 +192,13 @@ class PlayerScreen extends StatelessWidget {
                           icon: const Icon(Icons.skip_previous_rounded),
                         ),
                         SizedBox(
-                          width: 68,
-                          height: 68,
+                          width: 72,
+                          height: 72,
                           child: IconButton.filled(
                             tooltip: state.isPlaying ? 'Pause' : 'Play',
                             style: IconButton.styleFrom(
-                              minimumSize: const Size(68, 68),
-                              maximumSize: const Size(68, 68),
+                              minimumSize: const Size(72, 72),
+                              maximumSize: const Size(72, 72),
                               shape: const CircleBorder(),
                               backgroundColor: SonoraColors.primary,
                               foregroundColor: const Color(0xFF171024),
@@ -205,7 +236,7 @@ class PlayerScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 22),
                     Row(
                       children: [
                         IconButton(
@@ -237,7 +268,7 @@ class PlayerScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(
@@ -273,6 +304,40 @@ class PlayerScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _LiveBadge extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: SonoraColors.background.withValues(alpha: .7),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: SonoraColors.primary.withValues(alpha: .4)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.graphic_eq_rounded,
+            size: 14,
+            color: SonoraColors.accent,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'LIVE',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: SonoraColors.accent,
+              fontWeight: FontWeight.w800,
+              fontSize: 10,
+              letterSpacing: 1.2,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -232,10 +232,10 @@ void main() {
     await pumpApp(tester, harness, size: const Size(360, 800));
 
     for (final (label, expected) in [
-      ('Library', 'Music library'),
+      ('Library', 'MUSIC LIBRARY'),
       ('Playlist', 'Different moods, one collection.'),
-      ('Video', 'Video space'),
-      ('Settings', 'Settings'),
+      ('Video', 'VIDEO SPACE'),
+      ('Settings', 'SETTINGS'),
       ('Home', 'SONORA'),
     ]) {
       await tester.tap(find.byKey(ValueKey('nav-$label')));

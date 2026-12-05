@@ -18,11 +18,11 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('nav-Library')));
     await tester.pumpAndSettle();
-    expect(find.text('Music library'), findsOneWidget);
+    expect(find.text('MUSIC LIBRARY'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('nav-Settings')));
     await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsWidgets);
+    expect(find.text('SETTINGS'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

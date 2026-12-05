@@ -1,7 +1,7 @@
 name: sonora
 description: "Pemutar musik dan video lokal offline-first untuk Android."
 publish_to: 'none'
-version: 1.4.0+10
+version: 1.5.0+11
 
 environment:
   sdk: ^3.13.7
@@ -38,3 +38,6 @@ flutter:
     - family: Manrope
       fonts:
         - asset: assets/fonts/Manrope.ttf
+    - family: Bebas Neue
+      fonts:
+        - asset: assets/fonts/BebasNeue-Regular.ttf
